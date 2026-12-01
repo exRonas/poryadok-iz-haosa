@@ -95,7 +95,7 @@ export function ExpectationTableDemo() {
             <th scope="col">k</th>
             <th scope="col">P(X = k)</th>
             <th scope="col">k · P</th>
-            <th scope="col">(k − E)² · P</th>
+            <th scope="col">(k − E)<sup>2</sup> · P</th>
           </tr>
         </thead>
         <tbody>
@@ -191,7 +191,7 @@ export function WalkStepsDemo() {
           <dd>{k ? (steps[k - 1] > 0 ? '+1' : '−1') : '—'}</dd>
         </div>
         <div>
-          <dt>Положение Sₖ</dt>
+          <dt>Положение S<sub>k</sub></dt>
           <dd className="c-theory-text">{S}</dd>
         </div>
         <div>
@@ -199,7 +199,11 @@ export function WalkStepsDemo() {
           <dd>±{f(r2(2 * Math.sqrt(k)))}</dd>
         </div>
       </dl>
-      <p className="c-widget-note">Зелёный коридор ±2√k: почти все блуждания остаются внутри. Он расширяется, но всё медленнее.</p>
+      <p className="c-widget-note">
+        {k === 0
+          ? 'Сделайте первый шаг кнопкой «+1» или «+100». Пока шагов нет, положение равно 0.'
+          : 'Зелёный коридор ±2√k: почти все блуждания остаются внутри. Он расширяется, но всё медленнее.'}
+      </p>
     </div>
   );
 }
