@@ -5,6 +5,7 @@ import { loadSprites } from './course/sprites';
 import './styles.css';
 import './atlas.css';
 import './components/home.css';
+import './components/graph.css';
 import './school.css';
 import './course/course.css';
 import './course/lesson.css';

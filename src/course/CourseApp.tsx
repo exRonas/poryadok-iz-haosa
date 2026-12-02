@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
-import { Catalog } from './Catalog';
 import { Lesson } from './Lesson';
 import { PREFIX, browserStorage } from './progress';
 import { parseRoute } from './routing';
 import { Summary } from './Summary';
+import { FINAL } from './final';
 
 /** Учебный режим: каталог курсов, уроки и итог курса по адресу #study/… */
 export function CourseApp({ route }: { route: string }) {
@@ -22,6 +22,11 @@ export function CourseApp({ route }: { route: string }) {
 
   const saved = (ok: boolean) => setSaveFailed(!ok);
 
+  // Неизвестный адрес внутри #study — на карту знаний (её показывает App по адресу #study).
+  useEffect(() => {
+    if (parsed.kind === 'catalog') window.location.replace('#study');
+  }, [parsed.kind]);
+
   return (
     <>
       {saveFailed ? (
@@ -29,11 +34,11 @@ export function CourseApp({ route }: { route: string }) {
           Браузер не смог сохранить прогресс. Он доступен в этой вкладке до обновления страницы.
         </p>
       ) : null}
-      {parsed.kind === 'catalog' ? <Catalog key={revision} storage={storage} /> : null}
       {parsed.kind === 'lesson' ? (
         <Lesson key={`${parsed.lesson.id}-${revision}`} course={parsed.course} lesson={parsed.lesson} storage={storage} onSaved={saved} />
       ) : null}
       {parsed.kind === 'summary' ? <Summary key={revision} course={parsed.course} storage={storage} onSaved={saved} /> : null}
+      {parsed.kind === 'final' ? <Summary key={`final-${revision}`} course={FINAL} storage={storage} onSaved={saved} /> : null}
     </>
   );
 }

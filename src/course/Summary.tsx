@@ -6,7 +6,7 @@ import { createContext, type CSSProperties, useContext, useMemo, useState } from
 import type { StorageLike } from '../lib/study';
 import { Syllabus } from './Lesson';
 import { type LessonRecord, readRecord, writeRecord } from './progress';
-import { lessonHash } from './routing';
+import { lessonHash, summaryHash } from './routing';
 import { COURSES } from './courses';
 import { Card, CoverTitle, Num } from './stage/kit';
 import { AnswerSlide } from './stage/lessonScenes';
@@ -27,7 +27,7 @@ export function Summary({ course, storage, onSaved }: { course: CourseDef; stora
   const top = usePlayerTop();
   const [record, setRecord] = useState<LessonRecord>(() => {
     const saved = readRecord(storage, key);
-    return { ...saved, state: restoreSummary(saved.state) };
+    return { ...saved, state: restoreSummary(saved.state, course.summaryQuestions.length) };
   });
   const state = record.state as SummaryState;
   const questions = course.summaryQuestions;
@@ -59,11 +59,11 @@ export function Summary({ course, storage, onSaved }: { course: CourseDef; stora
           panels={[
             {
               id: 'course',
-              label: `Курс ${course.number} · итог`,
+              label: course.id === 'final' ? 'Финальный тест' : `Курс ${course.number} · итог`,
               content: (
                 <div className="c-panel-course">
                   <a className="c-panel-back" href="#study">
-                    ← Все курсы
+                    ← Карта знаний
                   </a>
                   <Syllabus course={course} current="summary" storage={storage} />
                 </div>
@@ -71,9 +71,11 @@ export function Summary({ course, storage, onSaved }: { course: CourseDef; stora
             },
           ]}
           finish={
-            nextCourse
-              ? { label: `Курс ${nextCourse.number}: ${nextCourse.title} →`, onClick: () => (window.location.hash = lessonHash(nextCourse, nextCourse.lessons[0])) }
-              : { label: 'К каталогу курсов →', onClick: () => (window.location.hash = '#study') }
+            course.id === 'final'
+              ? { label: 'На карту знаний →', onClick: () => (window.location.hash = '#study') }
+              : nextCourse
+                ? { label: `Курс ${nextCourse.number}: ${nextCourse.title} →`, onClick: () => (window.location.hash = lessonHash(nextCourse, nextCourse.lessons[0])) }
+                : { label: 'Финальный тест →', onClick: () => (window.location.hash = '#study/final') }
           }
         />
       </Value.Provider>
@@ -86,6 +88,25 @@ const useSummary = () => useContext(Value)!;
 
 function ProgressView() {
   const { course, storage } = useSummary();
+  if (course.id === 'final') {
+    return (
+      <div className="c-x-cards">
+        {COURSES.map((c, i) => {
+          const done = c.lessons.filter((lesson) => readRecord(storage, `${c.id}/${lesson.id}`).done).length;
+          return (
+            <a key={c.id} className={'c-x-card c-sum-lesson' + (done === c.lessons.length ? ' is-done' : '')} href={summaryHash(c)} style={{ '--i': i } as CSSProperties}>
+              <b>
+                {done === c.lessons.length ? '✓ ' : ''}Курс {c.number}
+              </b>
+              <span>
+                {c.title} · {done}/{c.lessons.length}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="c-x-cards">
       {course.lessons.map((lesson, i) => {
@@ -171,7 +192,13 @@ function summaryScenes(course: CourseDef): SceneDef[] {
       id: 'cover',
       chapter: 'Повторение',
       title: 'Итог',
-      beats: [<CoverTitle compact main={`Курс ${course.number}`} accent={course.title} lead="Повторим главное, проверим себя на итоговых вопросах и выберем, куда дальше." />],
+      beats: [
+        course.id === 'final' ? (
+          <CoverTitle compact main="Финальный" accent="тест" lead={`${course.summaryQuestions.length} вопросов из всех четырёх курсов. Сначала — общая шпаргалка.`} />
+        ) : (
+          <CoverTitle compact main={`Курс ${course.number}`} accent={course.title} lead="Повторим главное, проверим себя на итоговых вопросах и выберем, куда дальше." />
+        ),
+      ],
       View: ProgressView,
     },
     {

@@ -53,7 +53,7 @@ export interface Reading {
   href?: string;
 }
 
-export type CourseId = 'descriptive' | 'distributions' | 'limits' | 'montecarlo';
+export type CourseId = 'descriptive' | 'distributions' | 'limits' | 'montecarlo' | 'final';
 
 export interface CourseDef {
   id: CourseId;

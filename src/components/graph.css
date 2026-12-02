@@ -1,0 +1,433 @@
+/* Карта знаний: граф уроков, экспериментов и финального теста на весь экран. */
+
+.kg {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 50%, rgba(74, 92, 255, 0.12), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 95% 50%, rgba(255, 79, 200, 0.1), transparent 70%),
+    #000000;
+}
+.kg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#1c1c24 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
+  pointer-events: none;
+}
+.kg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Рёбра */
+.kg-edge {
+  fill: none;
+  stroke-linecap: round;
+  transition:
+    opacity 0.25s,
+    stroke 0.25s;
+}
+.kg-edge--seq {
+  stroke: #3a3f6e;
+  stroke-width: 3;
+}
+.kg-edge--seq.is-done {
+  stroke: #6b7bff;
+  filter: drop-shadow(0 0 6px rgba(107, 123, 255, 0.7));
+}
+.kg-edge--hub {
+  stroke: #23232c;
+  stroke-width: 1.5;
+}
+.kg-edge--cross {
+  stroke: rgba(255, 79, 200, 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+}
+.kg-edge--exp {
+  stroke: rgba(255, 143, 220, 0.28);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 6;
+}
+.kg-edge--final {
+  stroke: rgba(255, 79, 200, 0.18);
+  stroke-width: 1.5;
+}
+.kg-edge.is-lit {
+  stroke: #ffffff;
+  opacity: 1;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+}
+.kg-edge.is-dim {
+  opacity: 0.12;
+}
+
+/* Узлы */
+.kg-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.25s;
+}
+.kg-node.is-dim {
+  opacity: 0.22;
+}
+.kg-shape {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    fill 0.25s,
+    stroke 0.25s;
+}
+.kg-node.is-hover .kg-shape,
+.kg-node:focus-visible .kg-shape {
+  transform: scale(1.14);
+}
+.kg-node:focus-visible .kg-shape {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+.kg-label {
+  fill: #ffffff;
+  font: 700 15px var(--c-mono, Consolas, monospace);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kg-title {
+  fill: #c8c8d0;
+  font: 500 13px var(--body, sans-serif);
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #000000;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.kg-node.is-hover .kg-title {
+  fill: #ffffff;
+}
+
+.kg-node--lesson .kg-shape {
+  fill: #121218;
+  stroke: #4a4a58;
+  stroke-width: 2;
+}
+.kg-node--lesson.is-done .kg-shape {
+  fill: url(#kg-done);
+  stroke: #9aa4ff;
+}
+.kg-node--lesson.is-next .kg-shape {
+  fill: #1a1d3a;
+  stroke: #8290ff;
+  stroke-width: 3;
+}
+.kg-node--lesson.is-locked .kg-label {
+  fill: #6c6c78;
+}
+.kg-node--lesson.is-locked .kg-title {
+  fill: #6c6c78;
+}
+.kg-check circle {
+  fill: #5fd38d;
+}
+.kg-check path {
+  fill: none;
+  stroke: #06230f;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kg-node--hub .kg-shape {
+  fill: url(#kg-hub);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.5;
+}
+.kg-node--hub .kg-label {
+  font: 800 34px var(--c-display, sans-serif);
+}
+.kg-node--hub .kg-title {
+  fill: #ffffff;
+  font: 800 18px var(--c-display, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.kg-node--final .kg-shape {
+  fill: url(#kg-final);
+  stroke: #ffd6f2;
+  stroke-width: 2;
+}
+.kg-node--final.is-locked .kg-shape {
+  fill: #1a1019;
+  stroke: #ff4fc8;
+  stroke-dasharray: 6 6;
+}
+.kg-node--final .kg-label {
+  font-size: 40px;
+}
+.kg-node--final .kg-title {
+  fill: #ffd6f2;
+  font: 800 20px var(--c-display, sans-serif);
+  text-transform: uppercase;
+}
+.kg-lock {
+  font-size: 20px;
+  text-anchor: middle;
+}
+
+.kg-node--exp .kg-shape {
+  fill: #1a1019;
+  stroke: #ff8fdc;
+  stroke-width: 2;
+}
+.kg-node--exp .kg-label {
+  fill: #ff8fdc;
+  font-size: 22px;
+}
+.kg-node--exp .kg-title {
+  fill: #e8c9dc;
+  font-size: 12px;
+}
+.kg-node--exp.is-hover .kg-shape {
+  fill: #3a1838;
+}
+
+/* Пульс «следующий шаг» */
+.kg-pulse {
+  fill: none;
+  stroke: #8290ff;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kg-pulse 1.8s ease-out infinite;
+}
+.kg-node--final .kg-pulse {
+  stroke: #ff4fc8;
+}
+@keyframes kg-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Панель уровня */
+.kg-hud {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  width: min(300px, calc(100% - 48px));
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: rgba(20, 20, 26, 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px #2e2e34;
+}
+.kg-hud p {
+  margin: 0;
+}
+.kg-kicker {
+  color: #8290ff;
+  font: 600 12px var(--c-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kg-level {
+  font-size: 15px;
+}
+.kg-level b {
+  font-family: var(--c-display, sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.kg-xp {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #26262b;
+}
+.kg-xp span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4a5cff, #ff4fc8);
+}
+.kg-stats {
+  color: #a1a1aa;
+  font: 500 13px var(--c-mono, monospace);
+}
+.kg-continue {
+  margin-top: 6px;
+}
+
+/* Подсказка над узлом */
+.kg-tip {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: 280px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(28, 28, 34, 0.95);
+  box-shadow:
+    0 0 0 1px #34343c,
+    0 16px 40px -12px rgba(0, 0, 0, 0.8);
+  transform: translate(-50%, calc(-100% - 52px));
+  pointer-events: none;
+  animation: kg-tip 0.2s ease-out both;
+}
+@keyframes kg-tip {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.kg-tip b {
+  font-size: 17px;
+}
+.kg-tip span {
+  color: #c8c8d0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.kg-tip-kicker {
+  color: #8290ff !important;
+  font: 600 12px var(--c-mono, monospace) !important;
+  text-transform: uppercase;
+}
+.kg-tip--exp .kg-tip-kicker {
+  color: #ff8fdc !important;
+}
+.kg-tip-state.is-done {
+  color: #5fd38d !important;
+}
+.kg-tip-state.is-next {
+  color: #8290ff !important;
+}
+
+/* Легенда и ссылка */
+.kg-legend {
+  position: absolute;
+  bottom: 16px;
+  left: 24px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: #a1a1aa;
+  font-size: 13px;
+}
+.kg-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kg-legend-item::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.kg-legend-item--done::before {
+  background: #4a5cff;
+  box-shadow: 0 0 0 2px #9aa4ff;
+}
+.kg-legend-item--next::before {
+  background: #1a1d3a;
+  box-shadow: 0 0 0 2px #8290ff;
+}
+.kg-legend-item--locked::before {
+  background: #121218;
+  box-shadow: 0 0 0 2px #4a4a58;
+}
+.kg-legend-item--exp::before {
+  border-radius: 3px;
+  background: #1a1019;
+  box-shadow: 0 0 0 2px #ff8fdc;
+  rotate: 45deg;
+}
+.kg-legend-item--cross::before {
+  width: 18px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed rgba(255, 79, 200, 0.7);
+}
+.kg-research {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  z-index: 2;
+  color: #8290ff;
+  font-size: 13px;
+  text-decoration: none;
+}
+.kg-research:hover {
+  text-decoration: underline;
+}
+
+/* Переход в урок или эксперимент: вспышка-«погружение» из узла */
+.kg-warp {
+  position: absolute;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: #4a5cff;
+  animation: kg-warp 0.55s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+.kg-warp--exp {
+  background: #ff4fc8;
+}
+@keyframes kg-warp {
+  to {
+    transform: scale(90);
+    background: #000000;
+  }
+}
+
+/* Вход на страницу эксперимента — из темноты, как после «погружения» */
+.app:not(.course-mode) .experiment:not([hidden]) {
+  animation: kg-enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes kg-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (max-width: 860px) {
+  .kg-hud {
+    top: 12px;
+    left: 12px;
+    padding: 12px 14px;
+  }
+  .kg-legend {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kg-pulse {
+    animation: none;
+  }
+}

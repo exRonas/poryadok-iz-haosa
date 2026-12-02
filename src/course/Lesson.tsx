@@ -195,7 +195,7 @@ export function Lesson({
       content: (
         <div className="c-panel-course">
           <a className="c-panel-back" href="#study">
-            ← Все курсы
+            ← Карта знаний
           </a>
           <Syllabus course={course} current={lesson.id} storage={storage} />
         </div>

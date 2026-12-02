@@ -103,25 +103,26 @@ export interface SummaryState {
   checked: boolean[];
 }
 const SUMMARY_COUNT = 4;
-export const summaryInitial = (): SummaryState => ({
-  answers: Array<number | null>(SUMMARY_COUNT).fill(null),
-  checked: Array<boolean>(SUMMARY_COUNT).fill(false),
+export const summaryInitial = (count = SUMMARY_COUNT): SummaryState => ({
+  answers: Array<number | null>(count).fill(null),
+  checked: Array<boolean>(count).fill(false),
 });
-export function restoreSummary(raw: unknown): SummaryState {
+/** count — число вопросов: 4 в итоге курса, больше — в финальном тесте. Вариантов ответа до четырёх. */
+export function restoreSummary(raw: unknown, count = SUMMARY_COUNT): SummaryState {
   const o = asObject(raw);
   if (
     o &&
     Array.isArray(o.answers) &&
     Array.isArray(o.checked) &&
-    o.answers.length === SUMMARY_COUNT &&
-    o.checked.length === SUMMARY_COUNT &&
-    o.answers.every((answer) => answer === null || isInt(answer, 0, 2)) &&
+    o.answers.length === count &&
+    o.checked.length === count &&
+    o.answers.every((answer) => answer === null || isInt(answer, 0, 3)) &&
     o.checked.every((value) => typeof value === 'boolean')
   ) {
     const answers = o.answers as (number | null)[];
     return { answers: [...answers], checked: (o.checked as boolean[]).map((value, i) => value && answers[i] !== null) };
   }
-  return summaryInitial();
+  return summaryInitial(count);
 }
 
 /* 2.1 Пути шарика */
