@@ -129,11 +129,12 @@
   stroke: #8290ff;
   stroke-width: 3;
 }
+/* Недоступные уроки приглушены, но текст держит контраст ≥ 4.5:1 на чёрном. */
 .kg-node--lesson.is-locked .kg-label {
-  fill: #6c6c78;
+  fill: #84848f;
 }
 .kg-node--lesson.is-locked .kg-title {
-  fill: #6c6c78;
+  fill: #84848f;
 }
 .kg-check circle {
   fill: #5fd38d;

@@ -73,7 +73,8 @@ function buildGraph() {
     const courseDone = course.lessons.every((lesson) => readRecord(storage, `${course.id}/${lesson.id}`).done);
     const summaryDone = readRecord(storage, `${course.id}/summary`).done;
     if (summaryDone) xp += 150;
-    nodes.push({
+    // Узел курса добавляется после его уроков: порядок Tab идёт по пути 1.1 → 1.4 → итог курса 1 → 2.1…
+    const hub: GNode = {
       id: `hub/${course.id}`,
       kind: 'hub',
       x: cx,
@@ -85,7 +86,7 @@ function buildGraph() {
       href: summaryHash(course),
       state: summaryDone ? 'done' : courseDone ? 'next' : 'open',
       phase: k * 1.7,
-    });
+    };
     // Путь внутри курса идёт слева направо: первый урок слева, последний — справа, ближе к следующему курсу.
     const angles = (k % 2 ? [-160, 120, 40, -30] : [160, -120, -40, 30]).map((a) => a * (Math.PI / 180));
     course.lessons.forEach((lesson, i) => {
@@ -114,6 +115,7 @@ function buildGraph() {
       edges.push({ a: `hub/${course.id}`, b: id, kind: 'hub' });
       if (i > 0) edges.push({ a: `${course.id}/${course.lessons[i - 1].id}`, b: id, kind: 'seq' });
     });
+    nodes.push(hub);
     if (k > 0) {
       const prev = COURSES[k - 1];
       edges.push({ a: `${prev.id}/${prev.lessons[prev.lessons.length - 1].id}`, b: `${course.id}/${course.lessons[0].id}`, kind: 'seq' });
