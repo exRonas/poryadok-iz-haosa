@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Bento, type HomeLayout, LayoutSwitch, Path } from './HomeLayouts';
 import { SpatialPlot } from './SpatialPlot';
 import {
   galtonScene,
@@ -89,9 +90,41 @@ export function Gallery({
 }) {
   const [topic, setTopic] = useState('Все');
   const surface = useMemo(gaussianScene, []);
+  const [layout, setLayoutState] = useState<HomeLayout>(() => {
+    try {
+      const saved = window.localStorage.getItem('matstat-home-layout');
+      if (saved === 'bento' || saved === 'path' || saved === 'atlas') return saved;
+    } catch {
+      /* без хранилища — вид по умолчанию */
+    }
+    return 'atlas';
+  });
+  const setLayout = (next: HomeLayout) => {
+    setLayoutState(next);
+    try {
+      window.localStorage.setItem('matstat-home-layout', next);
+    } catch {
+      /* не сохранится — не страшно */
+    }
+  };
+  if (layout !== 'atlas') {
+    return (
+      <section className="atlas h-home" data-testid="gallery">
+        <LayoutSwitch value={layout} onChange={setLayout} />
+        {layout === 'bento' ? <Bento items={items} preview={(id) => <Preview id={id} />} onOpen={onOpen} /> : <Path items={items} onOpen={onOpen} />}
+        <footer className="atlas-footer">
+          <span>Порядок из хаоса</span>
+          <button type="button" onClick={onStudy}>
+            Все курсы ↗
+          </button>
+        </footer>
+      </section>
+    );
+  }
   const visible = items.filter((item) => topic === 'Все' || specs[item.id].topic === topic);
   return (
     <section className="atlas" data-testid="gallery">
+      <LayoutSwitch value={layout} onChange={setLayout} />
       <div className="atlas-hero">
         <div className="hero-copy">
           <p className="discipline">

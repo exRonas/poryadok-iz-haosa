@@ -2,7 +2,7 @@
  * Сцены урока после лекции: Опыт (виджет урока), Проверь себя (вопрос по опыту, тренировка по слайду на вопрос, итог)
  * и Дальше (формула, переходы, материалы). Состояние урока приходит через LessonStageContext.
  */
-import { createContext, type CSSProperties, useContext } from 'react';
+import { createContext, type CSSProperties, useContext, useState } from 'react';
 import type { QuizQuestion } from '../math';
 import { PracticeDots, type usePractice, verdictText } from '../Practice';
 import type { LessonRecord } from '../progress';
@@ -67,9 +67,10 @@ function MainQuestionView() {
  * Вопрос → ответ → разбор. Нажатие на вариант сразу засчитывается: подсвечиваются верный и выбранный,
  * ниже — объяснение. Дальше — стрелкой или кнопкой «Дальше», лишних шагов нет.
  */
-function AnswerSlide({ question, chosen, onAnswer }: { question: QuizQuestion; chosen: number | null; onAnswer: (option: number) => void }) {
+export function AnswerSlide({ question, chosen, onAnswer }: { question: QuizQuestion; chosen: number | null; onAnswer: (option: number) => void }) {
   const answered = chosen !== null;
   const right = chosen === question.correct;
+  if (question.numeric) return <NumericSlide question={question} chosen={chosen} onAnswer={onAnswer} />;
   return (
     <>
       <p className="c-s-qtext">{question.text}</p>
@@ -102,6 +103,55 @@ function AnswerSlide({ question, chosen, onAnswer }: { question: QuizQuestion; c
         </div>
       ) : (
         <p className="c-s-qhint">Выберите вариант — сразу появится разбор.</p>
+      )}
+    </>
+  );
+}
+
+/** Задача с вводом числа. Ответ записывается как индекс: верный вариант или любой другой — так работает общий счёт тренировки. */
+function NumericSlide({ question, chosen, onAnswer }: { question: QuizQuestion; chosen: number | null; onAnswer: (option: number) => void }) {
+  const [text, setText] = useState('');
+  const num = question.numeric!;
+  const answered = chosen !== null;
+  const right = chosen === question.correct;
+  const value = Number(text.replace(',', '.').replace(/\s/g, ''));
+  const valid = text.trim() !== '' && Number.isFinite(value);
+  const submit = () => {
+    if (!valid || answered) return;
+    const ok = Math.abs(value - num.answer) <= num.tolerance;
+    onAnswer(ok ? question.correct : (question.correct + 1) % question.options.length);
+  };
+  return (
+    <>
+      <p className="c-s-qtext">{question.text}</p>
+      <div className="c-s-numeric">
+        <input
+          type="text"
+          inputMode="decimal"
+          className="c-s-numeric-input"
+          placeholder="Ваш ответ"
+          aria-label="Ответ числом"
+          value={answered && !text ? '' : text}
+          disabled={answered}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') submit();
+          }}
+        />
+        {num.unit ? <span className="c-s-numeric-unit">{num.unit}</span> : null}
+        {!answered ? (
+          <button type="button" className="c-btn" disabled={!valid} onClick={submit}>
+            Проверить
+          </button>
+        ) : null}
+      </div>
+      {answered ? (
+        <div className={'c-verdict ' + (right ? 'c-verdict--ok' : 'c-verdict--bad')} role="status">
+          <strong>{right ? 'Верно' : `Неверно. Правильный ответ: ${question.options[question.correct]}`}</strong>
+          <p>{question.explanation}</p>
+        </div>
+      ) : (
+        <p className="c-s-qhint">Введите число (дробь — через запятую) и нажмите Enter.</p>
       )}
     </>
   );

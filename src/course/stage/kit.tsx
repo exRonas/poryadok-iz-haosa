@@ -2,7 +2,22 @@
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { formatStatistic as f } from '../../lib/format';
 import { alphaVideoSupported } from '../Art';
-import { useStageMotion } from './Stage';
+import { type LectureStageProps, type SceneDef, Stage, useStageMotion } from './Stage';
+
+/** Компонент лекции из списка сцен: урок добавит к ним свои главы (опыт, вопросы, дальше). */
+export function stageOf(scenes: SceneDef[], label: string) {
+  return function LectureStage({ tail = [], ...rest }: LectureStageProps) {
+    return <Stage scenes={[...scenes, ...tail]} label={label} {...rest} />;
+  };
+}
+
+/** Функция нормального распределения Φ(z) (приближение Абрамовица — Стиган, точность ~1e-7). */
+export function normalCdf(z: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989422804 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
 
 /** Размер блока: сцены раскладывают элементы в пикселях. */
 export function useSize<T extends HTMLElement>() {

@@ -1,0 +1,259 @@
+/* Графики сцен курсов 2–4. */
+
+.c-ch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.c-ch-axis {
+  stroke: #3a3a42;
+  stroke-width: 2;
+}
+.c-ch-grid {
+  stroke: #1f1f26;
+  stroke-width: 1;
+}
+.c-ch-tick {
+  fill: var(--c-muted);
+  font: 500 13px var(--c-mono);
+  text-anchor: middle;
+}
+.c-ch-tick--y {
+  text-anchor: end;
+}
+.c-ch-tick--end {
+  text-anchor: end;
+}
+.c-ch-bar {
+  fill: var(--c-accent);
+  transition: fill 0.3s;
+}
+.c-ch-bar.is-hot {
+  fill: var(--c-theory);
+}
+.c-ch-bar.is-in {
+  fill: #6f7dff;
+}
+.c-ch-val {
+  fill: #ffffff;
+  font: 700 12px var(--c-mono);
+  text-anchor: middle;
+}
+.c-ch-hlabel {
+  font: 700 13px var(--c-mono);
+  text-anchor: end;
+}
+.c-ch-curve {
+  fill: none;
+  stroke: var(--c-theory);
+  stroke-width: 3;
+}
+.c-ch-band {
+  fill: rgba(255, 79, 200, 0.1);
+}
+.c-ch-bandtext {
+  fill: #ff8fdc;
+  font: 700 13px var(--c-mono);
+  text-anchor: middle;
+}
+.c-ch-area--theory {
+  fill: rgba(255, 79, 200, 0.12);
+}
+.c-ch-area--accent {
+  fill: rgba(74, 92, 255, 0.16);
+}
+.c-ch-dot {
+  transition: transform 0.5s cubic-bezier(0.25, 0.9, 0.25, 1);
+}
+
+/* Ряд фишек 0/1 */
+.c-bits {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.c-bit {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #2a2a31;
+  color: #8a8a94;
+  font-family: var(--c-mono);
+  font-weight: 700;
+  animation: stage-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 25ms) both;
+}
+.c-bit.is-on {
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+  color: #ffffff;
+}
+
+/* Общие блоки сцен курсов 2–4 */
+.c-x-stack {
+  display: grid;
+  gap: 14px;
+}
+.c-x-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.c-x-label {
+  min-width: 72px;
+  color: var(--c-muted);
+  font: 600 14px var(--c-mono);
+}
+.c-x-big {
+  font-family: var(--c-display);
+  font-size: clamp(48px, 6vw, 96px);
+  font-weight: 800;
+  line-height: 0.9;
+}
+.c-x-big em {
+  font-style: normal;
+  color: var(--c-accent-text);
+}
+.c-x-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.c-x-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--c-raised);
+  animation: stage-beat-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 110ms) both;
+}
+.c-x-card b {
+  color: var(--c-accent-text);
+  font-family: var(--c-display);
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-x-card span {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.c-x-card strong {
+  font: 700 28px var(--c-mono);
+}
+.c-x-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: #0d0d12;
+  box-shadow: 0 0 0 1px #2e2e34;
+}
+.c-x-table {
+  border-collapse: separate;
+  border-spacing: 6px;
+  font: 600 16px var(--c-mono);
+}
+.c-x-table th {
+  color: var(--c-muted);
+  font: 500 13px var(--body);
+  text-align: left;
+  padding-right: 8px;
+}
+.c-x-table td {
+  min-width: 72px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--c-raised);
+  text-align: center;
+}
+.c-x-table td.is-hot {
+  background: #3a1838;
+  color: #ffd6f2;
+}
+
+/* Треугольник Паскаля */
+.c-pascal {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.c-pascal-row {
+  display: flex;
+  gap: 8px;
+}
+.c-pascal-cell {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 14px;
+  background: var(--c-raised);
+  font: 700 20px var(--c-mono);
+  animation: stage-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 30ms) both;
+}
+.c-pascal-cell.is-part {
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+}
+.c-pascal-cell.is-sum {
+  background: linear-gradient(160deg, #ff8fdc, var(--c-theory));
+  box-shadow: 0 0 32px -8px rgba(255, 79, 200, 0.8);
+}
+
+/* Курс 4: поле клеток, интервалы, кубики, шляпы; две колонки внутри сцены */
+.c-split2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.9fr);
+  align-items: center;
+  gap: 24px;
+}
+.c-field {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  max-width: 420px;
+  aspect-ratio: 1;
+}
+.c-field-cell {
+  border-radius: 3px;
+  background: #1c1c22;
+  transition: background-color 0.4s calc(var(--i) * 8ms);
+}
+.c-field-cell.is-yes {
+  background: var(--c-accent);
+}
+.c-field-cell.is-no {
+  background: #4a4a54;
+}
+.c-iv {
+  animation: stage-beat-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 40ms) both;
+}
+.c-dice-row {
+  display: inline-flex;
+  gap: 4px;
+  color: #c9ceff;
+  font-size: 34px;
+  line-height: 1;
+}
+.c-hat {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c-raised);
+  font: 700 16px var(--c-mono);
+  text-align: center;
+}
+.c-hat small {
+  color: var(--c-muted);
+  font: 500 12px var(--body);
+}
+.c-hat.is-own {
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+}
+@media (max-width: 860px) {
+  .c-split2 {
+    grid-template-columns: 1fr;
+  }
+}

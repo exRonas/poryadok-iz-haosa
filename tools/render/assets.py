@@ -632,6 +632,10 @@ ASSETS = {
     'lesson-indicator': (lesson_indicator, (1600, 1200)),
 }
 
+from covers import COVERS  # noqa: E402
+
+ASSETS.update({name: (build, (1600, 1200)) for name, build in COVERS.items()})
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--asset', required=True, choices=sorted(ASSETS))

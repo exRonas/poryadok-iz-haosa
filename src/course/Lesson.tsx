@@ -1,14 +1,15 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { StorageLike } from '../lib/study';
 import { usePractice } from './Practice';
 import { GenericLectureStage } from './stage/generic';
+import { usePlayerTop } from './stage/usePlayerTop';
 import { LessonStageContext, type LessonStageValue, lessonTail } from './stage/lessonScenes';
 import { type LessonRecord, readRecord, writeRecord } from './progress';
 import { answerResetNeeded, lessonHash, summaryHash } from './routing';
 import type { CourseDef, LectureSection, LessonDef } from './types';
 
 /** Лекция: разделы по порядку, у каждого — текст, мини-опыт, пример и типичная ошибка. */
-function Lecture({ sections }: { sections: LectureSection[] }) {
+export function Lecture({ sections }: { sections: LectureSection[] }) {
   return (
     <div className="c-lecture">
       <nav className="c-lecture-toc" aria-label="Разделы лекции">
@@ -55,7 +56,7 @@ function Lecture({ sections }: { sections: LectureSection[] }) {
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-function FormulaBox({ lesson }: { lesson: LessonDef }) {
+export function FormulaBox({ lesson }: { lesson: LessonDef }) {
   return (
     <div className="c-formula-box">
       <p className="c-lecture-label">Главная формула урока</p>
@@ -76,7 +77,7 @@ function FormulaBox({ lesson }: { lesson: LessonDef }) {
   );
 }
 
-function ReadingList({ lesson }: { lesson: LessonDef }) {
+export function ReadingList({ lesson }: { lesson: LessonDef }) {
   if (!lesson.reading) return null;
   return (
     <div className="c-reading">
@@ -171,25 +172,7 @@ export function Lesson({
   const practice = usePractice(lesson.practice ?? [], storage, `${key}/practice`);
   const tail = useMemo(() => lessonTail(lesson), [lesson]);
 
-  // Плеер урока занимает окно под верхней полосой сайта; страница при этом не прокручивается.
-  const [top, setTop] = useState(72);
-  useLayoutEffect(() => {
-    const measure = () => setTop(Math.round(document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 72));
-    window.scrollTo({ top: 0 });
-    measure();
-    const root = document.documentElement;
-    root.classList.add('c-player-open');
-    window.addEventListener('resize', measure);
-    const timer = window.setTimeout(() => {
-      measure();
-      document.querySelector<HTMLElement>('.c-player .c-stage')?.focus({ preventScroll: true });
-    }, 60);
-    return () => {
-      root.classList.remove('c-player-open');
-      window.removeEventListener('resize', measure);
-      window.clearTimeout(timer);
-    };
-  }, []);
+  const top = usePlayerTop();
 
   const Staged = lesson.stage ?? GenericLectureStage;
   const nextHref = next ? lessonHash(course, next) : summaryHash(course);
@@ -233,7 +216,7 @@ export function Lesson({
   return (
     <section className="c-player" style={{ top }} aria-label={`Урок ${lesson.number} «${lesson.title}»`}>
       <LessonStageContext.Provider value={stageValue}>
-        <Staged tail={tail} panels={panels} finish={{ label: `${nextLabel} →`, onClick: () => (window.location.hash = nextHref) }} />
+        <Staged tail={tail} panels={panels} resumeKey={key} finish={{ label: `${nextLabel} →`, onClick: () => (window.location.hash = nextHref) }} />
       </LessonStageContext.Provider>
     </section>
   );

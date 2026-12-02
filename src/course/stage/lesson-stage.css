@@ -328,3 +328,72 @@
     font-size: 80px;
   }
 }
+
+/* Задача с вводом числа */
+.c-s-numeric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.c-s-numeric-input {
+  width: min(320px, 100%);
+  min-height: 64px;
+  padding: 8px 20px;
+  border: 2px solid #34343c;
+  border-radius: 16px;
+  background: var(--c-raised);
+  color: var(--c-text);
+  font: 700 28px var(--c-mono);
+  transition: border-color 0.2s;
+}
+.c-s-numeric-input:focus-visible {
+  outline: none;
+  border-color: var(--c-accent-text);
+}
+.c-s-numeric-input:disabled {
+  opacity: 0.7;
+}
+.c-s-numeric-unit {
+  color: var(--c-muted);
+  font: 600 20px var(--c-mono);
+}
+
+.c-stage-restart {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-accent-text);
+  font: 500 13px var(--body);
+  cursor: pointer;
+}
+.c-stage-restart:hover {
+  background: #1a1d3a;
+}
+.c-stage-restart:active {
+  transform: translateY(1px);
+}
+
+/* Итог курса */
+.c-sum-lesson {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.c-sum-lesson:hover {
+  background: var(--c-raised-hover);
+}
+.c-sum-lesson:active {
+  transform: translateY(1px);
+}
+.c-sum-lesson.is-done b {
+  color: var(--c-ok);
+}
+.c-sum-sheet > div {
+  animation: stage-beat-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms) both;
+}
+.c-sum-sheet dd {
+  font-size: 22px;
+}

@@ -70,6 +70,7 @@ const NavContext = createContext<StageApi>({ goChapter: () => undefined, goScene
 export const useStageNav = () => useContext(NavContext);
 
 export const LECTURE = 'Лекция';
+const RESUME = 'matstat-stage-pos/';
 const chapterOf = (scene: SceneDef) => scene.chapter ?? LECTURE;
 
 interface Position {
@@ -90,6 +91,8 @@ export interface StageProps {
   onChapter?: (chapter: string) => void;
   /** Панели поверх сцен: содержание курса, конспект. Кнопки — слева в верхней полосе. */
   panels?: StagePanel[];
+  /** Ключ для «продолжить с места»: последняя сцена запоминается в браузере. */
+  resumeKey?: string;
 }
 
 export interface StagePanel {
@@ -101,11 +104,22 @@ export interface StagePanel {
 /** Что урок передаёт лекции: сцены после лекции (опыт, вопросы, переход) и управление. */
 export type LectureStageProps = Omit<StageProps, 'scenes' | 'label'> & { tail?: SceneDef[] };
 
-export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }: StageProps) {
+export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [], resumeKey }: StageProps) {
   const root = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<string | null>(null);
   const openPanel = panels.find((p) => p.id === panel);
-  const [pos, setPos] = useState<Position>({ scene: 0, step: 0 });
+  const [pos, setPos] = useState<Position>(() => {
+    if (!resumeKey) return { scene: 0, step: 0 };
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(RESUME + resumeKey) ?? 'null') as { id?: string; step?: number } | null;
+      const index = saved?.id ? scenes.findIndex((s) => s.id === saved.id) : -1;
+      if (index > 0) return { scene: index, step: Math.min(Math.max(0, saved?.step ?? 0), scenes[index].beats.length - 1) };
+    } catch {
+      /* нет сохранения — с начала */
+    }
+    return { scene: 0, step: 0 };
+  });
+  const [resumed] = useState(() => pos.scene > 0);
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [notes, setNotes] = useState(false);
   const [full, setFull] = useState(false);
@@ -131,6 +145,14 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
   const numberInChapter = inChapter.findIndex(({ i }) => i === index);
 
   useEffect(() => onChapter?.(chapter), [chapter, onChapter]);
+  useEffect(() => {
+    if (!resumeKey) return;
+    try {
+      window.localStorage.setItem(RESUME + resumeKey, JSON.stringify({ id: scenes[pos.scene]?.id, step: pos.step }));
+    } catch {
+      /* не сохранится — не страшно */
+    }
+  }, [resumeKey, pos, scenes]);
 
   const go = useCallback(
     (delta: 1 | -1) => {
@@ -318,6 +340,11 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
           </span>
           <span className="visually-hidden"> {scene.title}</span>
         </p>
+        {resumed && index > 0 ? (
+          <button type="button" className="c-stage-restart" onClick={() => jump(0)}>
+            ↺ С начала урока
+          </button>
+        ) : null}
       </div>
       <div className="c-stage-progress" aria-hidden="true">
         <span style={{ transform: `scaleX(${progress})` }} />

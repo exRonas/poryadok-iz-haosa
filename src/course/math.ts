@@ -11,6 +11,8 @@ export interface QuizQuestion {
   options: string[];
   correct: number;
   explanation: string;
+  /** Задача с вводом числа: варианты не показываются, ответ сверяется с допуском. */
+  numeric?: { answer: number; tolerance: number; unit?: string };
 }
 
 export const BOARD_LEVELS = 8;
