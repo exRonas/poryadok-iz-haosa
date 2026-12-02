@@ -7,6 +7,11 @@ import './atlas.css';
 import './school.css';
 import './course/course.css';
 import './course/lesson.css';
+import './course/stage/stage.css';
+import './course/stage/scenes.css';
+import './course/stage/lesson-stage.css';
+import './course/stage/player.css';
+import './course/stage/generic.css';
 
 // Детали из Blender нужны и урокам, и экспериментам — грузим сразу (в собранном файле они встроены).
 loadSprites().catch(() => undefined);

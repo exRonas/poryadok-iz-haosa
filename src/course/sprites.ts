@@ -144,4 +144,17 @@ export function drawColumn(context: CanvasRenderingContext2D, image: HTMLImageEl
   context.drawImage(image, 0, image.height - capSrc, image.width, capSrc, x, bottom - capPx, width, capPx);
 }
 
-export const prefersReducedMotion = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+/**
+ * Уменьшить движение? Выбор кнопки «Анимация» в уроке-сценах важнее системной настройки:
+ * иначе при «уменьшить движение» в Windows качели и доска Гальтона сразу показывают итог, без физики.
+ */
+export const prefersReducedMotion = (): boolean => {
+  try {
+    const choice = window.localStorage.getItem('matstat-stage-motion');
+    if (choice === 'on') return false;
+    if (choice === 'off') return true;
+  } catch {
+    /* хранилище недоступно — берём системную настройку */
+  }
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+};

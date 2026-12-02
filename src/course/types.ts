@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { QuizQuestion } from './math';
+import type { LectureStageProps } from './stage/Stage';
 
 export interface WidgetProps<S> {
   state: S;
@@ -17,6 +18,10 @@ export interface LessonDef<S = unknown> {
   idea: ReactNode;
   /** Развёрнутая лекция: если задана, показывается в шаге «Лекция» вместо краткой идеи. */
   lecture?: LectureSection[];
+  /** Лекция-сцены (как презентация): если задана, показывается первой, а текст лекции уходит в раскрывающийся конспект. */
+  stage?: ComponentType<LectureStageProps>;
+  /** Тренировка в шаге «Проверь себя»: готовые вопросы после главного вопроса по опыту. */
+  practice?: readonly QuizQuestion[];
   formula: ReactNode;
   /** Расшифровка обозначений главной формулы. */
   legend?: { sign: ReactNode; meaning: ReactNode }[];

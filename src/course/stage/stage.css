@@ -1,0 +1,1064 @@
+/* Лекция-сцены: тёмная «сцена» с сеткой, крупный текст, пошаговые появления, плавные переходы. */
+
+.c-stage-wrap {
+  margin: 24px 0;
+  scroll-margin-top: 88px;
+}
+.c-stage {
+  --stage-beat: 22px;
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 16px 24px 16px;
+  border: 1px solid var(--c-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 60% 50% at 78% 40%, rgba(74, 92, 255, 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 95% 90%, rgba(255, 79, 200, 0.09), transparent 70%),
+    #08080b;
+  isolation: isolate;
+  overflow: hidden;
+}
+.c-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(#16161b 1px, transparent 1px), linear-gradient(90deg, #16161b 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 70% 45%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.c-stage:focus-visible {
+  outline: 3px solid var(--c-accent-text);
+  outline-offset: 4px;
+}
+
+/* ---------- Верхняя полоса: сцены, счётчик, инструменты ---------- */
+
+.c-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.c-stage-rail {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-stage-dot {
+  display: block;
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.c-stage-dot::after {
+  content: '';
+  display: block;
+  height: 4px;
+  margin: 10px 2px;
+  border-radius: 2px;
+  background: #34343c;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.c-stage-dot:hover::after {
+  background: #5a5a66;
+  transform: scaleY(1.5);
+}
+.c-stage-dot.is-done::after {
+  background: var(--c-accent);
+}
+.c-stage-dot.is-current::after {
+  background: #ffffff;
+  transform: scaleY(1.5);
+}
+.c-stage-dot:focus-visible {
+  outline: 3px solid var(--c-accent-text);
+  outline-offset: 0;
+  border-radius: 4px;
+}
+.c-stage-count {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 15px;
+}
+.c-stage-count-num {
+  margin-right: 4px;
+  color: var(--c-text);
+  font-family: var(--c-mono);
+}
+.c-stage-tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.c-stage-tool {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #2e2e34;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c-muted);
+  font: 500 14px var(--body);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+.c-stage-tool:hover {
+  color: var(--c-text);
+  border-color: #4a4a54;
+}
+.c-stage-tool:active {
+  transform: translateY(1px);
+}
+.c-stage-tool[aria-pressed='true'] {
+  border-color: #5c2a55;
+  background: #2a1427;
+  color: #ffd6f2;
+}
+.c-stage-progress {
+  height: 2px;
+  margin: -8px -24px 0;
+  background: #17171c;
+}
+.c-stage-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-accent), var(--c-theory));
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Сцена ---------- */
+
+.c-stage-scene {
+  display: grid;
+  grid-template-columns: minmax(280px, 4fr) 7fr;
+  gap: 48px;
+  min-height: 520px;
+}
+.c-stage-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  animation: stage-copy-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-stage-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  animation: stage-visual-in-next 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-stage-scene--in-prev .c-stage-visual {
+  animation-name: stage-visual-in-prev;
+}
+.c-stage-kicker {
+  margin: 0;
+  color: var(--c-accent-text);
+  font: 600 13px/1.2 var(--c-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.c-stage-beats {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-stage-beats li {
+  position: relative;
+  padding-left: 20px;
+  font-size: var(--stage-beat);
+  line-height: 1.35;
+  transition: color 0.3s, opacity 0.3s;
+}
+.c-stage-beats li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: #2e2e34;
+  transition: background-color 0.3s;
+}
+.c-stage-beats li.is-current {
+  animation: stage-beat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-stage-beats li.is-current::before {
+  background: var(--c-accent);
+}
+.c-stage-beats li.is-past {
+  color: #8a8a94;
+  font-size: calc(var(--stage-beat) * 0.8);
+}
+.c-stage-beats b {
+  color: var(--c-text);
+  font-weight: 700;
+}
+.c-stage-beats li.is-past b {
+  color: #b4b4bd;
+}
+
+/* Заставка: заголовок поверх 3D. */
+.c-stage-scene--cover {
+  grid-template-columns: 1fr;
+}
+.c-stage-scene--cover > * {
+  grid-area: 1 / 1;
+}
+.c-stage-scene--cover .c-stage-copy {
+  z-index: 1;
+  max-width: 520px;
+  justify-content: center;
+  padding: 32px 0;
+}
+.c-stage-scene--cover .c-stage-beats li {
+  padding-left: 0;
+}
+.c-stage-scene--cover .c-stage-beats li::before {
+  display: none;
+}
+.c-stage-scene--cover .c-stage-beats li.is-past {
+  color: var(--c-text);
+  font-size: var(--stage-beat);
+}
+
+/* ---------- Нижняя полоса ---------- */
+
+.c-stage-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.c-stage-pips {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+.c-stage-pips span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34343c;
+  transition: background-color 0.25s, transform 0.25s;
+}
+.c-stage-pips span.is-on {
+  background: var(--c-accent-text);
+}
+.c-stage-next {
+  min-width: 160px;
+}
+.c-stage-keys {
+  margin: -4px 0 0;
+  color: #6c6c76;
+  font-size: 13px;
+}
+@media (pointer: coarse) {
+  .c-stage-keys {
+    display: none;
+  }
+}
+
+.c-stage-notes {
+  padding: 16px 24px;
+  border-left: 3px solid var(--c-theory);
+  border-radius: 12px;
+  background: #1a1019;
+  color: #f0dcea;
+  font-size: 16px;
+  line-height: 1.5;
+  animation: stage-beat-in 0.3s ease-out both;
+}
+.c-stage-notes p {
+  margin: 0;
+}
+.c-stage-notes-label {
+  margin: 0 0 4px !important;
+  color: #ff8fdc;
+  font: 600 12px var(--c-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Полный экран: для проектора ---------- */
+
+.c-stage--full {
+  --stage-beat: clamp(24px, 2.4vw, 40px);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  /* Полоса глав, строка сцен главы, прогресс, сама сцена (растягивается), дальше заметки и навигация. */
+  grid-template-rows: auto auto auto 1fr;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 24px 48px;
+  border: 0;
+  border-radius: 0;
+}
+.c-stage--full .c-stage-progress {
+  margin: -8px -48px 0;
+}
+.c-stage--full .c-stage-scene {
+  min-height: 0;
+}
+.c-stage--full .c-stage-scene--cover .c-stage-copy {
+  max-width: 44vw;
+}
+.c-stage--full .c-s-title {
+  font-size: clamp(72px, 9vw, 160px);
+}
+.c-stage--full .c-stage-notes {
+  font-size: 18px;
+}
+
+/* ---------- Анимации ---------- */
+
+@keyframes stage-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes stage-visual-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(64px) scale(0.97);
+  }
+}
+@keyframes stage-visual-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-64px) scale(0.97);
+  }
+}
+@keyframes stage-beat-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes stage-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Общие детали сцен ---------- */
+
+.c-s-num {
+  font-family: var(--c-mono);
+  font-weight: 700;
+  color: var(--c-accent-text);
+  white-space: nowrap;
+}
+.c-s-title {
+  display: block;
+  margin-bottom: 24px;
+  font-family: var(--c-display);
+  font-size: clamp(56px, 7vw, 112px);
+  font-weight: 800;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.c-s-title em {
+  font-style: normal;
+  color: var(--c-accent);
+}
+.c-s-lead {
+  display: block;
+  color: #c8c8d0;
+}
+
+.c-s-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #6170ff, var(--c-accent) 55%, #3442e0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px -10px rgba(74, 92, 255, 0.9);
+  color: #ffffff;
+  font: 700 20px var(--c-mono);
+}
+.c-s-chip sub {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  color: #d3d8ff;
+  font-size: 11px;
+  font-weight: 500;
+}
+.c-s-chip--pop {
+  animation: stage-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-chip--abs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 25%;
+  transition:
+    transform 0.75s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i) * 22ms),
+    width 0.4s,
+    height 0.4s;
+}
+
+/* 1. Заставка */
+.c-s-cover {
+  position: relative;
+  height: 100%;
+  min-height: 480px;
+}
+.c-s-cover-art {
+  position: absolute;
+  inset: 0 0 0 42%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.c-s-cover-art video,
+.c-s-cover-art img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.c-s-poll {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 20px;
+  background: rgba(20, 20, 26, 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px #2e2e34;
+  animation: stage-beat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-poll-q {
+  margin: 0;
+  font-family: var(--c-display);
+  font-size: 32px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-s-poll-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.c-s-poll-opt {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--c-raised);
+  font: 600 18px var(--c-mono);
+  animation: stage-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.2s + var(--i) * 90ms) both;
+}
+
+/* 2. Наблюдение */
+.c-s-observe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(280px, 1fr) auto;
+  gap: 16px;
+  height: 100%;
+}
+/* Холст вынут из потока: иначе его старая ширина распирает колонку и блок не может сжаться. */
+.c-stage-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 280px;
+  overflow: hidden;
+}
+.c-stage-3d canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+.c-s-observe-panel {
+  display: grid;
+  gap: 16px;
+}
+.c-s-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(28, 28, 31, 0.8);
+  box-shadow: 0 0 0 1px #2e2e34;
+  transition: box-shadow 0.4s;
+}
+.c-s-strip--sample {
+  box-shadow:
+    0 0 0 2px var(--c-accent),
+    0 0 32px -8px rgba(74, 92, 255, 0.6);
+}
+.c-s-strip-empty {
+  color: var(--c-muted);
+}
+.c-s-strip-n {
+  margin-left: auto;
+  padding-left: 12px;
+  font: 500 20px var(--c-mono);
+  animation: stage-pop 0.4s both;
+}
+.c-s-strip-n b {
+  color: var(--c-accent-text);
+  font-size: 28px;
+}
+
+/* 3. Группировка */
+.c-s-board {
+  position: relative;
+  height: 100%;
+  min-height: 400px;
+}
+.c-s-cols {
+  opacity: 0;
+  transition: opacity 0.5s 0.3s;
+}
+.c-s-cols.is-on {
+  opacity: 1;
+}
+.c-s-col-label {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--c-muted);
+  font: 700 20px var(--c-mono);
+}
+.c-s-col-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #3a3a42;
+}
+.c-s-count {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--c-accent-text);
+  font: 700 20px var(--c-mono);
+  white-space: nowrap;
+  animation: stage-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 80ms) both;
+}
+
+/* 4. Доли и 8. Больше данных: столбики */
+.c-s-share,
+.c-s-more {
+  display: grid;
+  gap: 24px;
+}
+.c-s-hist {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: end;
+  gap: 12px;
+  height: 300px;
+  padding: 32px 0 32px 48px;
+}
+.c-s-hist--theory {
+  padding-left: 0;
+}
+.c-s-hist-axis {
+  position: absolute;
+  top: 32px;
+  bottom: 32px;
+  left: 0;
+  width: 40px;
+}
+.c-s-hist-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font: 500 13px var(--c-mono);
+  color: var(--c-muted);
+}
+.c-s-hist-axis i,
+.c-s-hist-num i {
+  font-style: normal;
+  transition: opacity 0.4s;
+}
+.c-s-hist-axis i + i,
+.c-s-hist-num i + i {
+  position: absolute;
+  right: 0;
+}
+.c-s-hist-num i + i {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.c-s-hist .is-off {
+  opacity: 0;
+}
+.c-s-hist-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+.c-s-hist-bar {
+  position: relative;
+  display: block;
+  min-height: 2px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #6575ff, var(--c-accent) 60%, #2f3cd4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.c-s-hist-bar--fast {
+  transition-duration: 0.12s;
+  transition-timing-function: linear;
+}
+.c-s-hist-num {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  padding-bottom: 6px;
+  text-align: center;
+  font: 700 16px var(--c-mono);
+}
+.c-s-hist-label {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 8px;
+  text-align: center;
+  color: var(--c-muted);
+  font: 700 16px var(--c-mono);
+}
+.c-s-stack {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 48px;
+  opacity: 0.15;
+  transition: opacity 0.4s;
+}
+.c-s-stack.is-on {
+  opacity: 1;
+}
+.c-s-stack span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  color: #0b0b40;
+  font: 700 15px var(--c-mono);
+  transform-origin: left;
+}
+.c-s-stack span:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.c-s-stack span:nth-last-child(2) {
+  border-radius: 0 12px 12px 0;
+}
+.c-s-stack.is-on span {
+  animation: stage-grow-x 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 120ms) both;
+}
+.c-s-stack-total {
+  flex: none;
+  padding-left: 12px;
+  color: var(--c-theory);
+  font: 700 18px var(--c-mono);
+  white-space: nowrap;
+}
+@keyframes stage-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.c-s-theory {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 2px dashed var(--c-theory);
+  pointer-events: none;
+}
+.c-s-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-theory);
+  font: 600 14px var(--c-mono);
+}
+.c-s-legend::before {
+  content: '';
+  width: 24px;
+  border-top: 2px dashed var(--c-theory);
+}
+.c-s-more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  color: var(--c-muted);
+  font-size: 15px;
+}
+.c-s-more-head b {
+  color: var(--c-text);
+  font-family: var(--c-mono);
+}
+.c-s-more-n {
+  color: var(--c-text);
+  font: 500 24px var(--c-mono);
+}
+.c-s-more-n b {
+  color: var(--c-accent-text);
+  font-size: 40px;
+}
+
+/* 5. Ловушка */
+.c-s-trap {
+  display: grid;
+  grid-template-columns: 5fr 8fr;
+  align-items: end;
+  gap: 32px;
+}
+.c-s-class {
+  display: grid;
+  gap: 12px;
+}
+.c-s-class-name {
+  margin: 0;
+  font-family: var(--c-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-s-dots {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.c-s-dot {
+  width: 100%;
+  max-width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px transparent;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.35s calc(var(--i) * 15ms),
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 15ms);
+}
+.c-s-dot.is-five {
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+  opacity: 1;
+  transform: none;
+}
+.c-s-dot.is-other {
+  box-shadow: inset 0 0 0 2px #4a4a54;
+  opacity: 1;
+  transform: none;
+}
+.c-s-class-stat {
+  margin: 0;
+  font-size: 20px;
+}
+.c-s-meter {
+  position: relative;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--c-raised);
+  opacity: 0.25;
+  overflow: hidden;
+  transition: opacity 0.4s;
+}
+.c-s-meter.is-on {
+  opacity: 1;
+}
+.c-s-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-accent), #7d5cff);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+}
+.c-s-meter b {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font: 700 20px var(--c-mono);
+}
+
+/* 6. Таблица → гистограмма */
+.c-s-morph {
+  position: relative;
+  height: 100%;
+  min-height: 400px;
+}
+.c-s-morph > div > span,
+.c-s-morph > span {
+  position: absolute;
+  transition:
+    left 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i, 0) * 60ms),
+    top 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i, 0) * 60ms),
+    width 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i, 0) * 60ms),
+    height 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i, 0) * 60ms),
+    opacity 0.4s;
+}
+.c-s-morph-head {
+  width: 40px;
+  color: var(--c-muted);
+  font: 600 15px var(--c-mono);
+  text-align: center;
+}
+.c-s-morph.is-hist .c-s-morph-head {
+  opacity: 0;
+}
+.c-s-morph-cell {
+  width: 40px;
+  text-align: center;
+  font: 700 22px var(--c-mono);
+}
+.c-s-morph-k {
+  color: var(--c-muted);
+}
+.c-s-morph-bar {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #6575ff, var(--c-accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.c-s-morph.is-hist .c-s-morph-bar {
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #6575ff, var(--c-accent) 60%, #2f3cd4);
+}
+.c-s-morph-sum {
+  color: var(--c-accent-text);
+  font: 700 18px var(--c-mono);
+}
+.c-s-morph-axis {
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #3a3a42;
+}
+
+/* 7. Интервалы */
+.c-s-bins {
+  display: grid;
+  gap: 16px;
+}
+.c-s-bins-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.c-s-axis {
+  stroke: #3a3a42;
+  stroke-width: 2;
+}
+.c-s-tick {
+  fill: var(--c-muted);
+  font: 500 13px var(--c-mono);
+  text-anchor: middle;
+}
+.c-s-rain {
+  fill: #c9ceff;
+  opacity: 0.85;
+  animation: stage-rain 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 18ms) both;
+}
+@keyframes stage-rain {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+.c-s-edge {
+  stroke: #2e2e38;
+  stroke-dasharray: 3 4;
+}
+.c-s-bin {
+  fill: var(--c-accent);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: stage-grow-y 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 20ms) both;
+}
+@keyframes stage-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.c-s-bin-num {
+  fill: #ffffff;
+  font: 700 12px var(--c-mono);
+  text-anchor: middle;
+}
+.c-s-bins-controls {
+  display: grid;
+  gap: 12px;
+}
+.c-s-verdict {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--c-raised);
+  font-weight: 600;
+}
+
+/* 9. Итог */
+.c-s-summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.c-s-summary-art {
+  width: 100%;
+  max-width: 640px;
+  animation: stage-float 6s ease-in-out infinite;
+}
+@keyframes stage-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.c-s-card {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--c-raised);
+  color: var(--c-text);
+  font-size: calc(var(--stage-beat) * 0.8);
+}
+.c-s-card-title {
+  color: var(--c-accent-text);
+  font-family: var(--c-display);
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-stage-beats li.is-past .c-s-card {
+  background: #1c1c21;
+  color: #c8c8d0;
+}
+
+/* Конспект под сценами */
+.c-lecture-text {
+  margin-top: 24px;
+  border-top: 1px solid var(--c-line);
+  padding-top: 16px;
+}
+.c-lecture-text > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--c-raised);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.c-lecture-text > summary::-webkit-details-marker {
+  display: none;
+}
+.c-lecture-text > summary::before {
+  content: '+';
+  font-family: var(--c-mono);
+  color: var(--c-accent-text);
+}
+.c-lecture-text[open] > summary::before {
+  content: '−';
+}
+.c-lecture-text > summary:hover {
+  background: var(--c-raised-hover);
+}
+
+/* ---------- Узкие экраны ---------- */
+
+@media (max-width: 860px) {
+  .c-stage {
+    --stage-beat: 19px;
+    padding: 12px 16px;
+  }
+  .c-stage-progress {
+    margin: -8px -16px 0;
+  }
+  .c-stage-rail {
+    display: none;
+  }
+  .c-stage-scene {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-height: 0;
+  }
+  .c-stage-copy {
+    padding-top: 0;
+  }
+  .c-stage-scene--cover .c-stage-copy {
+    max-width: none;
+    padding: 0;
+  }
+  .c-stage-scene--cover > * {
+    grid-area: auto;
+  }
+  .c-s-cover {
+    min-height: 300px;
+  }
+  .c-s-cover-art {
+    inset: 0;
+  }
+  .c-s-poll {
+    left: 0;
+  }
+  .c-s-board,
+  .c-s-morph {
+    min-height: 320px;
+  }
+  .c-s-hist {
+    height: 240px;
+    gap: 6px;
+  }
+  .c-s-trap {
+    grid-template-columns: 1fr;
+  }
+  .c-stage-next {
+    min-width: 0;
+  }
+}
+
+/* Без движения: включается кнопкой «Анимация» (по умолчанию — если в системе выбрано «уменьшить движение»). */
+.c-stage--still *,
+.c-stage--still *::before,
+.c-stage--still *::after {
+  animation: none !important;
+  transition: none !important;
+}

@@ -25,4 +25,26 @@ done
 render --asset hero --frames 144 --frame-dir "$WORK/frames" --samples 96 --res 1200x900
 python "$ROOT/tools/render/to_webp.py" --frames "$WORK/frames" "$WORK/frames960" --width 960
 "$BLENDER" -b --factory-startup -P "$ROOT/tools/render/encode.py" -- "$WORK/frames960" "$ART/hero.webm" 24 1800 2>&1 | grep -E "ENCODED|Traceback" || true
+
+# Лекции-сцены курса 1: заставки (кадр без обрезки — совпадает с видео) и итоговые картинки.
+for asset in lecture-chaos lecture-balance lecture-spread lecture-outlier; do
+  render --asset "$asset" --out "$WORK/$asset.png" --samples 256
+  python "$ROOT/tools/render/to_webp.py" "$WORK/$asset.png" "$ART/$asset.webp" --width 960 --no-trim
+done
+for asset in lecture-order lecture-balance-end lecture-spread-end lecture-outlier-end; do
+  render --asset "$asset" --out "$WORK/$asset.png" --samples 256
+  python "$ROOT/tools/render/to_webp.py" "$WORK/$asset.png" "$ART/$asset.webp" --width 1100
+done
+# Анимации заставок: «хаос» 6 с (144 кадра), остальные 5 с (120 кадров).
+rm -rf "$WORK/chaos" "$WORK/chaos800"
+render --asset lecture-chaos --frames 144 --frame-dir "$WORK/chaos" --samples 48 --res 1000x750
+python "$ROOT/tools/render/to_webp.py" --frames "$WORK/chaos" "$WORK/chaos800" --width 800
+"$BLENDER" -b --factory-startup -P "$ROOT/tools/render/encode.py" -- "$WORK/chaos800" "$ART/lecture-chaos.webm" 24 1000 2>&1 | grep -E "ENCODED|Traceback" || true
+for asset in lecture-balance lecture-spread lecture-outlier; do
+  rm -rf "$WORK/$asset-f" "$WORK/$asset-s"
+  render --asset "$asset" --frames 120 --frame-dir "$WORK/$asset-f" --samples 48 --res 1000x750
+  python "$ROOT/tools/render/to_webp.py" --frames "$WORK/$asset-f" "$WORK/$asset-s" --width 720
+  "$BLENDER" -b --factory-startup -P "$ROOT/tools/render/encode.py" -- "$WORK/$asset-s" "$ART/$asset.webm" 24 700 2>&1 | grep -E "ENCODED|Traceback" || true
+done
+
 du -ch "$ART"/* | tail -1

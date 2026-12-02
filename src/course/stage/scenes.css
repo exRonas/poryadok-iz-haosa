@@ -1,0 +1,730 @@
+/* Сцены лекций 1.2–1.4: ось с точками, фишки, столбики, квадраты, зарплаты; тренировка в шаге «Проверь себя». */
+
+.c-s-title--compact {
+  font-size: clamp(48px, 5.2vw, 84px);
+}
+.c-stage--full .c-s-title--compact {
+  font-size: clamp(64px, 6.4vw, 120px);
+}
+.c-s-caption {
+  margin: 0 0 8px;
+  color: var(--c-muted);
+  font: 600 13px var(--c-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.c-s-readout {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--c-raised);
+  font-size: 17px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.c-s-readout b {
+  font-family: var(--c-mono);
+  color: var(--c-accent-text);
+}
+.c-s-readout.is-ok {
+  background: #12301f;
+  color: #c9f5da;
+}
+.c-s-readout.is-ok b {
+  color: var(--c-ok);
+}
+.c-s-slider {
+  margin-top: 4px;
+}
+.c-s-median-result {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(28, 28, 31, 0.8);
+  box-shadow: 0 0 0 1px #2e2e34;
+  font-size: 18px;
+  text-align: center;
+}
+.c-s-median-result b {
+  color: #ffd6f2;
+  font-family: var(--c-mono);
+}
+.c-stage .is-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ---------- Числовая ось ---------- */
+
+.c-s-ax {
+  position: relative;
+  width: 100%;
+}
+.c-s-ax-line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: #3a3a42;
+}
+.c-s-ax-tick {
+  position: absolute;
+  padding-top: 10px;
+  transform: translateX(-50%);
+  color: var(--c-muted);
+  font: 500 13px var(--c-mono);
+  transition: left 0.7s cubic-bezier(0.25, 0.9, 0.25, 1);
+}
+.c-s-ax-tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  background: #4a4a54;
+}
+.c-s-dot2 {
+  position: absolute;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  transition:
+    left 0.7s cubic-bezier(0.25, 0.9, 0.25, 1),
+    top 0.5s cubic-bezier(0.25, 0.9, 0.25, 1),
+    opacity 0.3s,
+    background-color 0.3s;
+  animation: stage-dot-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 30ms) both;
+}
+@keyframes stage-dot-in {
+  from {
+    opacity: 0;
+    margin-top: -24px;
+  }
+}
+.c-s-dot2--accent {
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+  box-shadow: 0 4px 12px -4px rgba(74, 92, 255, 0.9);
+}
+.c-s-dot2--theory {
+  background: linear-gradient(160deg, #ff8fdc, var(--c-theory));
+  box-shadow: 0 4px 14px -4px rgba(255, 79, 200, 0.9);
+}
+.c-s-dot2--white {
+  background: #ffffff;
+}
+.c-s-dot2--muted {
+  background: #4a4a54;
+}
+.c-s-dot2 i {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding-bottom: 4px;
+  transform: translateX(-50%);
+  color: #ffd6f2;
+  font: 700 14px var(--c-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+.c-s-mark {
+  position: absolute;
+  width: 0;
+  border-left: 2px solid;
+  transition:
+    left 0.7s cubic-bezier(0.25, 0.9, 0.25, 1),
+    opacity 0.4s;
+}
+.c-s-mark i {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #08080b;
+  transform: translate(-50%, 100%);
+  font: 700 15px var(--c-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+.c-s-mark--accent {
+  border-color: var(--c-accent-text);
+  color: var(--c-accent-text);
+}
+.c-s-mark--theory {
+  border-left-style: dashed;
+  border-color: var(--c-theory);
+  color: #ff8fdc;
+}
+.c-s-mark--white {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.c-s-band {
+  position: absolute;
+  border-radius: 8px;
+  transition:
+    left 0.7s cubic-bezier(0.25, 0.9, 0.25, 1),
+    width 0.7s cubic-bezier(0.25, 0.9, 0.25, 1),
+    opacity 0.4s;
+}
+.c-s-band i {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 14px var(--c-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+.c-s-band--accent {
+  background: rgba(74, 92, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(130, 144, 255, 0.5);
+  color: var(--c-accent-text);
+}
+.c-s-band--theory {
+  background: rgba(255, 79, 200, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 79, 200, 0.45);
+  color: #ff8fdc;
+}
+
+/* ---------- Ряд фишек ---------- */
+
+.c-s-chiprow {
+  position: relative;
+  width: 100%;
+}
+.c-s-chip--theory {
+  background: linear-gradient(160deg, #ff8fdc, var(--c-theory) 55%, #d42fa0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px -10px rgba(255, 79, 200, 0.9);
+}
+.c-s-chip--white {
+  background: #ffffff;
+  color: #08080b;
+}
+.c-s-chip--muted {
+  background: #34343c;
+  box-shadow: none;
+}
+.c-s-chip--abs {
+  transition:
+    transform 0.75s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i) * 22ms),
+    width 0.4s,
+    height 0.4s,
+    opacity 0.4s,
+    background 0.4s;
+}
+
+/* ---------- Столбики общего вида ---------- */
+
+.c-s-hist--plain {
+  padding-left: 0;
+}
+.c-s-hist-bar--hot {
+  background: linear-gradient(180deg, #ff8fdc, var(--c-theory) 60%, #c42894);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 32px -8px rgba(255, 79, 200, 0.7);
+}
+.c-s-hist--plain .c-s-hist-label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.c-s-theory b {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #08080b;
+  color: var(--c-theory);
+  font: 700 14px var(--c-mono);
+}
+
+/* ---------- Сетки сцен ---------- */
+
+.c-s-balance,
+.c-s-tail,
+.c-s-run,
+.c-s-size,
+.c-s-sqview,
+.c-s-correction,
+.c-s-iqr,
+.c-s-what,
+.c-s-z,
+.c-s-median,
+.c-s-mode,
+.c-s-pair,
+.c-s-flow {
+  display: grid;
+  gap: 16px;
+}
+.c-s-pair {
+  gap: 8px;
+}
+.c-s-balance .c-stage-3d {
+  height: 320px;
+}
+
+/* ---------- 1.2: отклонения ---------- */
+
+.c-s-devs {
+  position: relative;
+}
+.c-s-devs-axis {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: #3a3a42;
+}
+.c-s-devs-dot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -8px 0 0 -9px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #6878ff, var(--c-accent));
+}
+.c-s-devs-dot i {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--c-muted);
+  font: 600 14px var(--c-mono);
+  font-style: normal;
+}
+.c-s-devs-mean {
+  position: absolute;
+  width: 0;
+  border-left: 2px dashed var(--c-theory);
+}
+.c-s-devs-mean i {
+  position: absolute;
+  top: -4px;
+  left: 8px;
+  color: #ff8fdc;
+  font: 700 15px var(--c-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+.c-s-arrow {
+  position: absolute;
+  height: 26px;
+  transition:
+    left 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i) * 80ms),
+    top 0.8s cubic-bezier(0.25, 0.9, 0.25, 1) calc(var(--i) * 80ms),
+    width 0.8s;
+  animation: stage-grow-x 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 90ms) both;
+}
+.c-s-arrow i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 14px var(--c-mono);
+  font-style: normal;
+}
+.c-s-arrow--pos {
+  background: linear-gradient(90deg, #3442e0, var(--c-accent));
+  transform-origin: left;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+.c-s-arrow--neg {
+  background: linear-gradient(270deg, #c42894, var(--c-theory));
+  transform-origin: right;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+}
+.c-s-devs-sum {
+  position: absolute;
+  font: 600 15px var(--c-mono);
+  white-space: nowrap;
+  animation: stage-beat-in 0.4s 0.6s both;
+}
+.c-s-devs-sum--neg {
+  color: #ff8fdc;
+}
+.c-s-devs-sum--pos {
+  color: var(--c-accent-text);
+}
+.c-s-devs-total {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  text-align: center;
+  font: 700 24px var(--c-mono);
+  animation: stage-pop 0.45s both;
+}
+
+/* ---------- 1.3: квадраты и полосы σ ---------- */
+
+.c-s-squares {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.c-s-sq {
+  fill: rgba(74, 92, 255, 0.18);
+  stroke: var(--c-accent-text);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: stage-grow-y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 100ms) both;
+}
+.c-s-sq-num {
+  fill: var(--c-accent-text);
+  font: 700 15px var(--c-mono);
+  text-anchor: middle;
+}
+.c-s-dev-line {
+  stroke: var(--c-theory);
+  stroke-width: 4;
+}
+.c-s-mean-line {
+  stroke: var(--c-theory);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.c-s-mean-text {
+  fill: #ff8fdc;
+  font: 700 14px var(--c-mono);
+  text-anchor: middle;
+}
+.c-s-pt {
+  fill: #ffffff;
+}
+.c-s-dsq rect {
+  fill: rgba(255, 79, 200, 0.22);
+  stroke: var(--c-theory);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: stage-grow-y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-dsq text {
+  fill: #ffd6f2;
+  font: 700 15px var(--c-mono);
+  text-anchor: middle;
+}
+.c-s-dsq .c-s-dsq-side {
+  fill: var(--c-theory);
+}
+.c-s-sigma-band {
+  fill: rgba(255, 79, 200, 0.08);
+}
+.c-s-sband rect {
+  animation: stage-beat-in 0.5s both;
+}
+.c-s-sband text {
+  font: 700 14px var(--c-mono);
+}
+.c-s-sband--1 rect {
+  fill: rgba(74, 92, 255, 0.2);
+}
+.c-s-sband--1 text {
+  fill: var(--c-accent-text);
+}
+.c-s-sband--2 rect {
+  fill: rgba(74, 92, 255, 0.1);
+}
+.c-s-sband--2 text {
+  fill: #a3adff;
+}
+.c-s-sband--3 rect {
+  fill: rgba(255, 79, 200, 0.07);
+}
+.c-s-sband--3 text {
+  fill: #ff8fdc;
+}
+
+/* ---------- 1.4: причины, зарплаты, кривая, схема ---------- */
+
+.c-s-causes,
+.c-s-flow-branches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.c-s-cause {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--c-raised);
+  font-size: 15px;
+  line-height: 1.4;
+  transition: opacity 0.4s calc(var(--i) * 140ms);
+  animation: stage-beat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 140ms) both;
+}
+.c-s-cause b {
+  color: var(--c-accent-text);
+  font-family: var(--c-display);
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-s-flow {
+  gap: 24px;
+}
+.c-s-flow-root {
+  justify-self: center;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: #1a1019;
+  box-shadow: 0 0 0 1px #5c2a55;
+  color: #ffd6f2;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.c-s-flow-never {
+  margin: 0;
+  color: #ff8fdc;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  animation: stage-pop 0.45s both;
+}
+.c-s-salary {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 330px;
+  padding: 32px 0 32px 40px;
+}
+.c-s-salary-tick {
+  position: absolute;
+  left: 0;
+  transform: translateY(50%);
+  color: var(--c-muted);
+  font: 500 12px var(--c-mono);
+}
+.c-s-salary-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+.c-s-salary-bar {
+  position: relative;
+  display: block;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #6575ff, var(--c-accent) 60%, #2f3cd4);
+  transform-origin: bottom;
+  animation: stage-grow-y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-salary-bar.is-cut {
+  background: linear-gradient(180deg, #ff8fdc, var(--c-theory) 60%, #c42894);
+  clip-path: polygon(0 10px, 25% 0, 50% 10px, 75% 0, 100% 10px, 100% 100%, 0 100%);
+}
+.c-s-salary-bar i {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding-bottom: 4px;
+  transform: translateX(-50%);
+  font: 700 13px var(--c-mono);
+  font-style: normal;
+}
+.c-s-salary-bar.is-cut i {
+  top: 16px;
+  bottom: auto;
+  color: #ffffff;
+}
+.c-s-salary-col b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 6px;
+  transform: translateX(-50%);
+  color: var(--c-muted);
+  font: 600 12px var(--c-mono);
+  white-space: nowrap;
+}
+.c-s-salary-line {
+  position: absolute;
+  left: 40px;
+  right: 0;
+  border-top: 2px solid;
+  transform-origin: left;
+  transition: opacity 0.4s;
+}
+.c-s-salary-line:not(.is-hidden) {
+  animation: stage-grow-x 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-salary-line i {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #08080b;
+  font: 700 14px var(--c-mono);
+  font-style: normal;
+}
+.c-s-salary-line--mean {
+  border-color: var(--c-accent-text);
+  color: var(--c-accent-text);
+}
+.c-s-salary-line--median {
+  border-top-style: dashed;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.c-s-curve {
+  fill: none;
+  stroke: var(--c-accent-text);
+  stroke-width: 3;
+}
+.c-s-size-pt {
+  transition: transform 0.7s cubic-bezier(0.25, 0.9, 0.25, 1);
+}
+.c-s-size-pt circle {
+  fill: var(--c-theory);
+}
+.c-s-size-pt text {
+  fill: #ffd6f2;
+  font: 700 16px var(--c-mono);
+  text-anchor: middle;
+}
+
+/* ---------- Тренировка ---------- */
+
+.c-practice {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--c-line);
+}
+.c-practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.c-practice-title {
+  margin: 0;
+  font-family: var(--c-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-practice-count {
+  margin: 0;
+  color: var(--c-muted);
+}
+.c-practice-dots {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.c-practice-dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.c-practice-dot::after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 8px;
+  border-radius: 50%;
+  background: #34343c;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.c-practice-dot:hover::after {
+  transform: scale(1.25);
+}
+.c-practice-dot:active::after {
+  transform: scale(0.9);
+}
+.c-practice-dot.is-ok::after {
+  background: var(--c-ok);
+}
+.c-practice-dot.is-bad::after {
+  background: var(--c-bad);
+}
+.c-practice-dot.is-current::after {
+  box-shadow:
+    0 0 0 3px #1c1c1f,
+    0 0 0 5px var(--c-accent-text);
+}
+.c-practice-dot:focus-visible {
+  outline: 3px solid var(--c-accent-text);
+  outline-offset: 0;
+  border-radius: 50%;
+}
+.c-practice-nav {
+  justify-content: space-between;
+}
+.c-practice .c-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .c-practice .c-options {
+    grid-template-columns: 1fr;
+  }
+}
+.c-practice-result {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--c-raised);
+}
+.c-practice-result p {
+  margin: 0;
+}
+.c-practice-score {
+  font-family: var(--c-display);
+  font-size: 32px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-practice-score b {
+  color: var(--c-accent-text);
+  font-size: 64px;
+}
+
+@media (max-width: 860px) {
+  .c-s-causes,
+  .c-s-flow-branches {
+    grid-template-columns: 1fr;
+  }
+  .c-s-salary {
+    gap: 4px;
+    padding-left: 32px;
+  }
+  .c-s-salary-col b {
+    font-size: 10px;
+  }
+  .c-practice-dots {
+    margin-left: 0;
+  }
+}
+
+/* Без движения — как и в остальных сценах. */
+.c-stage--still .c-s-dot2,
+.c-stage--still .c-s-arrow,
+.c-stage--still .c-s-sq,
+.c-stage--still .c-s-salary-bar {
+  animation: none !important;
+  transition: none !important;
+}

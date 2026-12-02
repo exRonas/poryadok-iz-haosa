@@ -1,0 +1,330 @@
+/* Урок целиком в сценах: главы, опыт, слайды вопросов, итог и переходы. */
+
+/* ---------- Главы ---------- */
+
+.c-stage-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: #121216;
+  list-style: none;
+}
+.c-stage-chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c-muted);
+  font: 600 15px var(--body);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.c-stage-chapter:hover {
+  background: #1f1f25;
+  color: var(--c-text);
+}
+.c-stage-chapter:active {
+  transform: translateY(1px);
+}
+.c-stage-chapter[aria-current='step'] {
+  background: #ffffff;
+  color: #000000;
+}
+.c-stage-chapter-num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #26262b;
+  color: var(--c-accent-text);
+  font: 700 13px var(--c-mono);
+}
+.c-stage-chapter[aria-current='step'] .c-stage-chapter-num {
+  background: var(--c-accent);
+  color: #ffffff;
+}
+.c-stage-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: -4px;
+}
+
+/* ---------- Широкая раскладка: текст сверху, интерактив на всю ширину ---------- */
+
+.c-stage-scene--wide {
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 16px;
+}
+.c-stage-scene--wide .c-stage-copy {
+  padding-top: 8px;
+  gap: 8px;
+}
+.c-stage-scene--wide .c-stage-beats {
+  gap: 8px;
+}
+.c-stage-scene--wide .c-stage-beats li {
+  font-size: calc(var(--stage-beat) * 0.85);
+}
+.c-stage-scene--wide .c-stage-beats li.is-past {
+  font-size: calc(var(--stage-beat) * 0.7);
+}
+.c-stage--full .c-stage-scene {
+  overflow: auto;
+}
+
+/* Опыт: виджет урока внутри сцены */
+.c-s-lab {
+  padding: 16px;
+  border-radius: 20px;
+  background: rgba(28, 28, 31, 0.85);
+  box-shadow: 0 0 0 1px #2e2e34;
+}
+
+/* ---------- Слайды вопросов ---------- */
+
+.c-s-qslide {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+.c-s-qslide .c-practice-dots {
+  margin: 0;
+}
+.c-s-qtext {
+  margin: 0;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  animation: stage-beat-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-stage--full .c-s-qslide {
+  max-width: 1400px;
+}
+.c-stage--full .c-s-qtext {
+  font-size: clamp(28px, 2.6vw, 44px);
+}
+.c-s-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.c-s-opt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 20px 12px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--c-raised);
+  box-shadow: inset 0 0 0 2px transparent;
+  color: var(--c-text);
+  font: 500 19px/1.35 var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+  animation: stage-beat-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.1s + var(--i) * 70ms) both;
+}
+.c-stage--full .c-s-opt {
+  min-height: 96px;
+  font-size: clamp(20px, 1.8vw, 30px);
+}
+.c-s-opt:hover {
+  background: var(--c-raised-hover);
+}
+.c-s-opt:active {
+  transform: translateY(1px);
+}
+.c-s-opt-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #34343c;
+  color: var(--c-accent-text);
+  font: 800 20px var(--c-display);
+  transition: background-color 0.2s, color 0.2s;
+}
+.c-s-opt.is-chosen {
+  box-shadow: inset 0 0 0 2px var(--c-accent-text);
+}
+.c-s-opt.is-chosen .c-s-opt-mark {
+  background: var(--c-accent);
+  color: #ffffff;
+}
+.c-s-opt.is-ok {
+  background: #12301f;
+  box-shadow: inset 0 0 0 2px var(--c-ok);
+}
+.c-s-opt.is-ok .c-s-opt-mark {
+  background: var(--c-ok);
+  color: #06230f;
+}
+.c-s-opt.is-bad {
+  background: #34161a;
+  box-shadow: inset 0 0 0 2px var(--c-bad);
+}
+.c-s-opt.is-bad .c-s-opt-mark {
+  background: var(--c-bad);
+  color: #2b0508;
+}
+.c-s-qslide .c-verdict {
+  animation: stage-beat-in 0.4s ease-out both;
+}
+.c-s-done {
+  margin: 0;
+  color: var(--c-ok);
+  font-weight: 600;
+}
+.c-s-done::before {
+  content: '✓ ';
+}
+.c-s-empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--c-raised);
+  font-size: 18px;
+}
+.c-s-empty p {
+  margin: 0;
+}
+
+/* ---------- Итог тренировки ---------- */
+
+.c-s-score {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 12px;
+  height: 100%;
+}
+.c-s-score p {
+  margin: 0;
+}
+.c-s-score .c-practice-score b {
+  font-size: 120px;
+  line-height: 0.9;
+}
+.c-s-score-text {
+  color: var(--c-muted);
+}
+.c-s-score .c-practice-dots {
+  margin: 0;
+}
+
+/* ---------- Дальше ---------- */
+
+.c-s-next {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  height: 100%;
+}
+.c-s-next-main,
+.c-s-next-link {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 20px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.15s;
+  animation: stage-beat-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-s-next-main {
+  background: #ffffff;
+  color: #000000;
+}
+.c-s-next-main:hover {
+  background: #e4e4ea;
+}
+.c-s-next-link {
+  background: var(--c-raised);
+  font-size: 16px;
+}
+.c-s-next-link:hover {
+  background: var(--c-raised-hover);
+}
+.c-s-next-main:active,
+.c-s-next-link:active {
+  transform: translateY(1px);
+}
+.c-s-next-link:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.c-s-next-link:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.c-s-next-kicker {
+  color: var(--c-muted);
+  font: 600 12px var(--c-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.c-s-next-main .c-s-next-kicker {
+  color: #55555f;
+}
+.c-s-next-title {
+  font-family: var(--c-display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.c-s-formula {
+  display: block;
+  padding: 8px 0 0;
+  background: none;
+  font-size: calc(var(--stage-beat) * 0.95);
+}
+
+/* Шапка урока: текущая глава */
+.c-lesson-steps button[aria-current='step'] {
+  background: #ffffff;
+  color: #000000;
+}
+.c-lesson-steps button[aria-current='step'] .c-lesson-step-num {
+  color: var(--c-accent);
+}
+
+@media (max-width: 860px) {
+  .c-stage-chapter {
+    padding: 6px 10px 6px 6px;
+    font-size: 14px;
+  }
+  .c-s-opts {
+    grid-template-columns: 1fr;
+  }
+  .c-s-opt {
+    min-height: 56px;
+    font-size: 17px;
+  }
+  .c-s-score .c-practice-score b {
+    font-size: 80px;
+  }
+}

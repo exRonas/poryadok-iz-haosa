@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
-const reducedMotion = (): boolean =>
+export const reducedMotion = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /** WebM с прозрачностью (VP9 alpha) честно работает в Chrome, Edge и Firefox; Safari рисует чёрный фон. */
-function canPlayAlphaVideo(): boolean {
-  if (typeof document === 'undefined' || reducedMotion()) return false;
+export function canPlayAlphaVideo(): boolean {
+  return !reducedMotion() && alphaVideoSupported();
+}
+
+/** Только поддержка формата, без учёта системной настройки «уменьшить движение». */
+export function alphaVideoSupported(): boolean {
+  if (typeof document === 'undefined') return false;
   const ua = navigator.userAgent;
   const safari = /safari/i.test(ua) && !/chrome|chromium|crios|edg|android|fxios/i.test(ua);
   return !safari && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';

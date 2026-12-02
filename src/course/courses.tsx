@@ -25,6 +25,13 @@ import { SUMMARY_QUESTIONS_3, chaosQuestion, cltQuestion, llnQuestion, noiseQues
 import { PRECISION_SIZES, SUMMARY_QUESTIONS_4, areaQuestion, countInside, indicatorQuestion, precisionQuestion, shareDraws, SHARE_MASK, shareQuestion, squarePoints } from './math4';
 import type { CourseDef, LessonDef } from './types';
 import { lecture11, lecture12, lecture13, lecture14, reading11, reading12, reading13, reading14 } from './lectures/course1';
+import { Lecture11Stage } from './stage/lecture11';
+import { GenericLectureStage } from './stage/generic';
+import { PRACTICE_21, PRACTICE_22, PRACTICE_23, PRACTICE_24, PRACTICE_31, PRACTICE_32, PRACTICE_33, PRACTICE_34, PRACTICE_41, PRACTICE_42, PRACTICE_43, PRACTICE_44 } from './practice234';
+import { Lecture12Stage } from './stage/lecture12';
+import { Lecture13Stage } from './stage/lecture13';
+import { Lecture14Stage } from './stage/lecture14';
+import { PRACTICE_11, PRACTICE_12, PRACTICE_13, PRACTICE_14 } from './practice1';
 import { lecture21, lecture22, lecture23, lecture24, reading21, reading22, reading23, reading24 } from './lectures/course2';
 import { lecture31, lecture32, lecture33, lecture34, reading31, reading32, reading33, reading34 } from './lectures/course3';
 import { lecture41, lecture42, lecture43, lecture44, reading41, reading42, reading43, reading44 } from './lectures/course4';
@@ -128,6 +135,8 @@ const sample = defineLesson({
   Widget: FrequencyWidget,
   question: (state) => frequencyQuestion(state.seed, state.thrown, state.bin),
   lecture: lecture11,
+  stage: Lecture11Stage,
+  practice: PRACTICE_11,
   reading: reading11,
 });
 
@@ -163,6 +172,8 @@ const center = defineLesson({
   Widget: BalanceWidget,
   question: (state) => centerQuestion(state.values),
   lecture: lecture12,
+  stage: Lecture12Stage,
+  practice: PRACTICE_12,
   reading: reading12,
 });
 
@@ -204,6 +215,8 @@ const spread = defineLesson({
   Widget: SpreadWidget,
   question: () => SPREAD_QUESTION,
   lecture: lecture13,
+  stage: Lecture13Stage,
+  practice: PRACTICE_13,
   reading: reading13,
 });
 
@@ -237,6 +250,8 @@ const outliers = defineLesson({
   Widget: OutlierWidget,
   question: (state) => outlierQuestion(state.n),
   lecture: lecture14,
+  stage: Lecture14Stage,
+  practice: PRACTICE_14,
   reading: reading14,
 });
 
@@ -279,6 +294,8 @@ const paths = defineLesson({
   Widget: PathsWidget,
   question: (state) => pathsQuestion(state.m, state.k),
   lecture: lecture21,
+  stage: GenericLectureStage,
+  practice: PRACTICE_21,
   reading: reading21,
 });
 
@@ -314,6 +331,8 @@ const moments = defineLesson({
   Widget: MomentsWidget,
   question: (state) => momentsQuestion(state.m, pct(state.p)),
   lecture: lecture22,
+  stage: GenericLectureStage,
+  practice: PRACTICE_22,
   reading: reading22,
 });
 
@@ -350,6 +369,8 @@ const walk = defineLesson({
   Widget: WalkWidget,
   question: (state) => walkQuestion(state.k, pct(state.p)),
   lecture: lecture23,
+  stage: GenericLectureStage,
+  practice: PRACTICE_23,
   reading: reading23,
 });
 
@@ -387,6 +408,8 @@ const normal = defineLesson({
   Widget: NormalWidget,
   question: (state) => normalQuestion(state.m, pct(state.p)),
   lecture: lecture24,
+  stage: GenericLectureStage,
+  practice: PRACTICE_24,
   reading: reading24,
 });
 
@@ -427,6 +450,8 @@ const lln = defineLesson({
   Widget: LlnWidget,
   question: (state) => llnQuestion(state.p / 100),
   lecture: lecture31,
+  stage: GenericLectureStage,
+  practice: PRACTICE_31,
   reading: reading31,
 });
 
@@ -462,6 +487,8 @@ const averaging = defineLesson({
   Widget: AveragingWidget,
   question: (state) => noiseQuestion(state.amplitude),
   lecture: lecture32,
+  stage: GenericLectureStage,
+  practice: PRACTICE_32,
   reading: reading32,
 });
 
@@ -497,6 +524,8 @@ const clt = defineLesson({
   Widget: CltWidget,
   question: (state) => cltQuestion(state.dice),
   lecture: lecture33,
+  stage: GenericLectureStage,
+  practice: PRACTICE_33,
   reading: reading33,
 });
 
@@ -535,6 +564,8 @@ const chaos = defineLesson({
   Widget: ChaosWidget,
   question: (state) => chaosQuestion(state.steps),
   lecture: lecture34,
+  stage: GenericLectureStage,
+  practice: PRACTICE_34,
   reading: reading34,
 });
 
@@ -565,6 +596,8 @@ const share = defineLesson({
     </>
   ),
   lecture: lecture41,
+  stage: GenericLectureStage,
+  practice: PRACTICE_41,
   reading: reading41,
   art: lessonShare,
   experiment: { hash: '#picture', label: 'Скрытая картинка' },
@@ -612,6 +645,8 @@ const area = defineLesson({
   Widget: AreaWidget,
   question: (state) => areaQuestion(state.thrown, countInside(squarePoints(state.seed, state.thrown), state.thrown)),
   lecture: lecture42,
+  stage: GenericLectureStage,
+  practice: PRACTICE_42,
   reading: reading42,
 });
 
@@ -647,6 +682,8 @@ const precision = defineLesson({
   Widget: PrecisionWidget,
   question: (state) => precisionQuestion(PRECISION_SIZES[state.size]),
   lecture: lecture43,
+  stage: GenericLectureStage,
+  practice: PRACTICE_43,
   reading: reading43,
 });
 
@@ -684,6 +721,8 @@ const indicator = defineLesson({
   Widget: IndicatorWidget,
   question: (state) => indicatorQuestion(state.s),
   lecture: lecture44,
+  stage: GenericLectureStage,
+  practice: PRACTICE_44,
   reading: reading44,
 });
 

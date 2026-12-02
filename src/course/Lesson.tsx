@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import type { StorageLike } from '../lib/study';
 import { Art } from './Art';
 import { Accent } from './Catalog';
+import { Practice, usePractice } from './Practice';
+import { LessonStageContext, type LessonStageValue, lessonTail } from './stage/lessonScenes';
 import { Quiz } from './Quiz';
 import { type LessonRecord, readRecord, writeRecord } from './progress';
 import { answerResetNeeded, lessonHash, summaryHash } from './routing';
@@ -61,6 +63,53 @@ function Lecture({ sections }: { sections: LectureSection[] }) {
 }
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+function FormulaBox({ lesson }: { lesson: LessonDef }) {
+  return (
+    <div className="c-formula-box">
+      <p className="c-lecture-label">Главная формула урока</p>
+      <div className="c-formula" role="math" aria-label="Главная формула урока">
+        {lesson.formula}
+      </div>
+      {lesson.legend ? (
+        <dl className="c-legend">
+          {lesson.legend.map((item, i) => (
+            <div key={i}>
+              <dt>{item.sign}</dt>
+              <dd>{item.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
+function ReadingList({ lesson }: { lesson: LessonDef }) {
+  if (!lesson.reading) return null;
+  return (
+    <div className="c-reading">
+      <p className="c-lecture-label">Материалы по теме</p>
+      <ul>
+        {lesson.reading.map((item) => (
+          <li key={item.title}>
+            <span className="c-reading-kind">{item.kind}</span>
+            <span>
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="noreferrer">
+                  {item.title}
+                </a>
+              ) : (
+                <b>{item.title}</b>
+              )}
+              <span className="c-reading-source"> — {item.source}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Syllabus({ course, current, storage }: { course: CourseDef; current: string; storage: StorageLike | null }) {
   return (
@@ -128,7 +177,81 @@ export function Lesson({
     update(reset ? { state, option: null, checked: false } : { state });
   };
 
+  const practice = usePractice(lesson.practice ?? [], storage, `${key}/practice`);
+  const tail = useMemo(() => lessonTail(lesson), [lesson]);
+  const staged = Boolean(lesson.stage);
+
+  // Плеер урока занимает окно под верхней полосой сайта; страница при этом не прокручивается.
+  const [top, setTop] = useState(72);
+  useLayoutEffect(() => {
+    if (!staged) return;
+    const measure = () => setTop(Math.round(document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 72));
+    window.scrollTo({ top: 0 });
+    measure();
+    const root = document.documentElement;
+    root.classList.add('c-player-open');
+    window.addEventListener('resize', measure);
+    const timer = window.setTimeout(() => {
+      measure();
+      document.querySelector<HTMLElement>('.c-player .c-stage')?.focus({ preventScroll: true });
+    }, 60);
+    return () => {
+      root.classList.remove('c-player-open');
+      window.removeEventListener('resize', measure);
+      window.clearTimeout(timer);
+    };
+  }, [staged]);
+
   const Widget = lesson.Widget;
+
+  if (lesson.stage) {
+    const Staged = lesson.stage;
+    const nextHref = next ? lessonHash(course, next) : summaryHash(course);
+    const nextLabel = next ? `Урок ${next.number}: ${next.title}` : 'Итог курса';
+    const stageValue: LessonStageValue = {
+      course,
+      lesson,
+      record,
+      question,
+      changeState,
+      answerMain: (option) => update({ option, checked: true, done: record.done || option === question?.correct }),
+      practice: lesson.practice ? practice : null,
+      nextHref,
+      nextLabel,
+    };
+    const panels = [
+      {
+        id: 'course',
+        label: `Курс ${course.number} · урок ${lesson.number}`,
+        content: (
+          <div className="c-panel-course">
+            <a className="c-panel-back" href="#study">
+              ← Все курсы
+            </a>
+            <Syllabus course={course} current={lesson.id} storage={storage} />
+          </div>
+        ),
+      },
+      {
+        id: 'text',
+        label: 'Конспект',
+        content: (
+          <div className="c-panel-text">
+            {lesson.lecture ? <Lecture sections={lesson.lecture} /> : <div className="c-prose">{lesson.idea}</div>}
+            <FormulaBox lesson={lesson} />
+            <ReadingList lesson={lesson} />
+          </div>
+        ),
+      },
+    ];
+    return (
+      <section className="c-player" style={{ top }} aria-label={`Урок ${lesson.number} «${lesson.title}»`}>
+        <LessonStageContext.Provider value={stageValue}>
+          <Staged tail={tail} panels={panels} finish={{ label: `${nextLabel} →`, onClick: () => (window.location.hash = nextHref) }} />
+        </LessonStageContext.Provider>
+      </section>
+    );
+  }
 
   return (
     <div className="c-page c-lesson">
@@ -153,7 +276,7 @@ export function Lesson({
           <ol className="c-lesson-steps">
             {STEPS.map((step, stepIndex) => (
               <li key={step.id}>
-                <button type="button" onClick={() => scrollTo(step.id)}>
+                <button type="button" onClick={() => scrollTo(stepIndex === 0 && lesson.stage ? 'lesson-stage' : step.id)}>
                   <span className="c-lesson-step-num">Шаг {stepIndex + 1}</span>
                   <span>{step.label}</span>
                   {stepIndex === 2 && record.done ? <span className="c-ok-mark"> ✓</span> : null}
@@ -175,44 +298,8 @@ export function Lesson({
               Лекция
             </h2>
             {lesson.lecture ? <Lecture sections={lesson.lecture} /> : <div className="c-prose">{lesson.idea}</div>}
-            <div className="c-formula-box">
-              <p className="c-lecture-label">Главная формула урока</p>
-              <div className="c-formula" role="math" aria-label="Главная формула урока">
-                {lesson.formula}
-              </div>
-              {lesson.legend ? (
-                <dl className="c-legend">
-                  {lesson.legend.map((item, i) => (
-                    <div key={i}>
-                      <dt>{item.sign}</dt>
-                      <dd>{item.meaning}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-            </div>
-            {lesson.reading ? (
-              <div className="c-reading">
-                <p className="c-lecture-label">Материалы по теме</p>
-                <ul>
-                  {lesson.reading.map((item) => (
-                    <li key={item.title}>
-                      <span className="c-reading-kind">{item.kind}</span>
-                      <span>
-                        {item.href ? (
-                          <a href={item.href} target="_blank" rel="noreferrer">
-                            {item.title}
-                          </a>
-                        ) : (
-                          <b>{item.title}</b>
-                        )}
-                        <span className="c-reading-source"> — {item.source}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+            <FormulaBox lesson={lesson} />
+            <ReadingList lesson={lesson} />
           </section>
 
           <section id="lesson-lab" className="c-block" aria-labelledby="lesson-lab-title">
@@ -237,6 +324,7 @@ export function Lesson({
               onCheck={() => update({ checked: true, done: record.done || record.option === question?.correct })}
               emptyHint="Сначала проведите опыт: вопрос строится по вашим данным."
             />
+            {lesson.practice ? <Practice questions={lesson.practice} storage={storage} storageKey={`${key}/practice`} /> : null}
           </section>
 
           <section id="lesson-next" className="c-block c-block--next" aria-labelledby="lesson-next-title">

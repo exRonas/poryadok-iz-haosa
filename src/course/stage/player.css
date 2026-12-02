@@ -1,0 +1,246 @@
+/* Урок-плеер: весь урок внутри показа, без прокрутки страницы. */
+
+html.c-player-open,
+html.c-player-open body {
+  overflow: hidden;
+}
+
+.c-player {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  padding: 8px 16px 16px;
+  background: var(--c-page);
+}
+.c-player .c-stage {
+  height: 100%;
+  margin: 0;
+}
+
+/* Сцены — столбиком: полосы сверху, сцена забирает всю оставшуюся высоту, навигация снизу. */
+.c-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.c-player .c-stage-scene,
+.c-stage--full .c-stage-scene {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.c-stage--full {
+  display: flex;
+}
+.c-stage-progress {
+  flex: none;
+  margin-top: -6px;
+}
+.c-stage-nav,
+.c-stage-bar,
+.c-stage-subbar,
+.c-stage-keys,
+.c-stage-notes {
+  flex: none;
+}
+
+/* Раскладки сцены в плеере: столбцы и строки по высоте сцены. */
+.c-player .c-stage-scene--split {
+  grid-template-rows: minmax(0, 1fr);
+}
+.c-stage-scene--wide {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.c-player .c-stage-scene--cover,
+.c-stage--full .c-stage-scene--cover {
+  grid-template-rows: minmax(0, 1fr);
+}
+.c-stage-copy,
+.c-stage-visual {
+  min-height: 0;
+}
+.c-player .c-stage-copy {
+  padding-top: 8px;
+}
+.c-stage-visual {
+  display: block;
+}
+
+/* Вписывание по высоте (FitBox) */
+.c-fit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.c-fit--center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.c-fit-inner {
+  width: 100%;
+  transform-origin: top center;
+}
+.c-fit--center > .c-fit-inner {
+  margin-block: auto;
+}
+.c-stage-scene--wide .c-stage-copy .c-fit,
+.c-stage-scene--split .c-stage-copy .c-fit {
+  height: auto;
+  max-height: 100%;
+}
+.c-stage-scene--split .c-stage-copy {
+  overflow: hidden;
+}
+
+/* Заставка в плеере: картинка заполняет высоту сцены. */
+.c-player .c-s-cover,
+.c-stage--full .c-s-cover {
+  min-height: 0;
+  height: min(60vh, 560px);
+}
+
+/* Опыт: виджет не шире 1080 px и по центру, остальное ужимает FitBox. */
+.c-s-lab {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Слайды вопросов */
+.c-s-opt:disabled {
+  cursor: default;
+}
+.c-s-opt.is-dim {
+  opacity: 0.55;
+}
+.c-s-opt:disabled:hover {
+  background: var(--c-raised);
+}
+.c-s-opt.is-ok:disabled:hover {
+  background: #12301f;
+}
+.c-s-opt.is-bad:disabled:hover {
+  background: #34161a;
+}
+.c-s-qhint {
+  margin: 0;
+  color: var(--c-muted);
+}
+.c-s-qslide {
+  margin: 0 auto;
+}
+
+/* Кнопки панелей в полосе */
+.c-stage-panel-btn {
+  font-weight: 600;
+  color: var(--c-text);
+}
+.c-stage-panel-btn[aria-expanded='true'] {
+  border-color: var(--c-accent-text);
+  background: #1a1d3a;
+}
+.c-stage-panel-btn:first-child::before {
+  content: '≡ ';
+  color: var(--c-accent-text);
+}
+
+/* Панели поверх сцен: содержание курса и конспект */
+.c-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-start;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  animation: stage-fade 0.2s ease-out both;
+}
+@keyframes stage-fade {
+  from {
+    opacity: 0;
+  }
+}
+.c-stage-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 92%);
+  height: 100%;
+  border-right: 1px solid var(--c-line);
+  background: var(--c-card);
+  box-shadow: 24px 0 64px -24px rgba(0, 0, 0, 0.8);
+  animation: stage-drawer-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes stage-drawer-in {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
+  }
+}
+.c-stage-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--c-line);
+}
+.c-stage-drawer-title {
+  margin: 0;
+  font-family: var(--c-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-stage-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+}
+.c-panel-course .c-syllabus {
+  position: static;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.c-panel-back {
+  display: inline-flex;
+  margin-bottom: 16px;
+  color: var(--c-accent-text);
+  text-decoration: none;
+}
+.c-panel-back:hover {
+  text-decoration: underline;
+}
+.c-panel-text {
+  display: grid;
+  gap: 24px;
+}
+.c-panel-text .c-lecture-toc {
+  position: static;
+}
+
+/* Узкие экраны: сцена столбиком, текст сверху не больше трети высоты. */
+@media (max-width: 860px) {
+  .c-player {
+    padding: 4px 8px 8px;
+  }
+  .c-player .c-stage-scene--split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .c-player .c-stage-scene--split .c-stage-copy {
+    max-height: 34%;
+  }
+  .c-player .c-stage-keys {
+    display: none;
+  }
+  .c-stage-drawer {
+    width: 100%;
+  }
+}

@@ -1,0 +1,110 @@
+/* Сцены, собранные из текстовых лекций (курсы 2–4). */
+
+.c-g-body p {
+  margin: 0 0 12px;
+}
+.c-g-body p:last-child {
+  margin-bottom: 0;
+}
+.c-stage-beats li.is-past .c-g-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-g-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--c-raised);
+  font-size: calc(var(--stage-beat) * 0.78);
+  line-height: 1.45;
+}
+.c-g-card p {
+  margin: 0;
+}
+.c-g-card-title {
+  font-family: var(--c-display);
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.c-g-card--accent {
+  box-shadow: inset 3px 0 0 var(--c-accent-text);
+}
+.c-g-card--accent .c-g-card-title {
+  color: var(--c-accent-text);
+}
+.c-g-card--theory {
+  background: #1a1019;
+  box-shadow: inset 3px 0 0 var(--c-theory);
+}
+.c-g-card--theory .c-g-card-title {
+  color: #ff8fdc;
+}
+
+/* Мини-опыт раздела в карточке */
+.c-g-demo {
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(28, 28, 31, 0.85);
+  box-shadow: 0 0 0 1px #2e2e34;
+}
+
+/* Раздел без опыта: крупный номер на фоне 3D-картинки урока */
+.c-g-idea {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 420px;
+  padding: 32px;
+}
+.c-g-idea-art {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: min(80%, 560px);
+  translate: 0 -50%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.c-g-idea-num {
+  position: relative;
+  font-family: var(--c-display);
+  font-size: clamp(120px, 14vw, 220px);
+  font-weight: 800;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--c-accent-text);
+  animation: stage-beat-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-g-idea-title {
+  position: relative;
+  max-width: 14ch;
+  font-family: var(--c-display);
+  font-size: clamp(36px, 4vw, 64px);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  animation: stage-beat-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+.c-g-idea-hint {
+  position: relative;
+  margin-top: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--c-raised);
+  color: var(--c-muted);
+  font: 600 13px var(--c-mono);
+  text-transform: uppercase;
+}
+
+/* Лёгкое покачивание картинок */
+.c-g-float {
+  animation: stage-float 6s ease-in-out infinite;
+}
+.c-stage--still .c-g-float {
+  animation: none;
+}

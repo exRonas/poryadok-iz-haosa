@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from mathutils import Quaternion, Vector  # noqa: E402
+from mathutils import Euler, Quaternion, Vector  # noqa: E402
 
 import scene_lib as S  # noqa: E402
 
@@ -403,7 +403,212 @@ def lesson_indicator():
     die.rotation_euler = tuple(math.radians(a) for a in (20, -14, 34))
 
 
+def lecture_chaos():
+    """Заставка лекции 1.1: стеклянные кубики кувыркаются в пустоте. Бесшовный цикл: целые обороты и синус с периодом 1."""
+    S.lights((0, 0, 1.1), scale=1.1)
+    S.camera((0.2, -9.2, 2.2), (0.1, 0, 1.15), lens=52)
+    specs = [
+        # (центр, размер, ось вращения, оборотов за цикл, начальный поворот в градусах, фаза покачивания)
+        ((-1.75, 0.3, 1.95), 0.82, (0.4, 0.2, 1.0), 1, (24, -12, 30), 0.0),
+        ((-0.15, -0.7, 0.95), 1.0, (0.9, 0.3, 0.2), -1, (8, 32, -14), 0.35),
+        ((1.65, 0.1, 2.05), 0.72, (0.1, 1.0, 0.5), 1, (-30, 12, 48), 0.6),
+        ((0.95, 1.3, 0.25), 0.56, (0.7, -0.5, 0.6), 2, (12, 46, 8), 0.2),
+        ((-2.35, -0.6, 0.15), 0.5, (0.2, 0.8, -0.6), -2, (40, 10, -25), 0.8),
+        ((2.55, -0.9, 0.7), 0.46, (-0.6, 0.4, 0.8), 1, (-15, -35, 20), 0.5),
+    ]
+    dice = []
+    for home, size, axis, turns, euler, phase in specs:
+        d = S.die(home, size=size)
+        d.rotation_mode = 'QUATERNION'
+        base = Euler(tuple(math.radians(a) for a in euler)).to_quaternion()
+        dice.append((d, Vector(home), Vector(axis).normalized(), turns, base, phase))
+    balls = []
+    for location, radius, material, phase in [
+        ((0.55, -1.2, 2.55), 0.14, S.chrome(), 0.1),
+        ((-0.95, 0.9, 2.75), 0.1, S.glass(), 0.45),
+        ((2.1, 0.6, -0.25), 0.16, S.glass(), 0.7),
+        ((-1.3, -1.4, -0.35), 0.11, S.chrome(), 0.3),
+    ]:
+        balls.append((S.sphere(location, radius, material), Vector(location), phase))
+
+    def pose(t):
+        tau = 2 * math.pi
+        for d, home, axis, turns, base, phase in dice:
+            d.rotation_quaternion = Quaternion(axis, tau * turns * t) @ base
+            d.location = home + Vector((0, 0, 0.16 * math.sin(tau * (t + phase))))
+        for ball, home, phase in balls:
+            ball.location = home + Vector((0, 0, 0.12 * math.sin(tau * (2 * t + phase))))
+
+    return pose
+
+
+def lecture_order():
+    """Итог лекции 1.1: шесть стеклянных столбиков почти одной высоты и малиновая хромовая планка 1/6 — порядок из хаоса."""
+    S.lights((0, 0, 1.0))
+    S.camera((1.5, -8.6, 3.1), (0.35, 0, 1.0))
+    heights = [1.62, 1.44, 1.74, 1.52, 1.68, 1.48]
+    level = 1.58
+    step = 0.6
+    for i, h in enumerate(heights):
+        S.rounded_box(((i - 2.5) * step, 0, h / 2), (0.46, 0.46, h), 0.1, S.glass())
+    S.rounded_box((0, 0, -0.04), (len(heights) * step + 0.2, 0.7, 0.08), 0.03, S.chrome(), segments=4)
+    pink = S.glass(center=(1.0, 0.12, 0.72), rim=(1.0, 0.55, 0.95))
+    S.rounded_box((0, -0.32, level), (len(heights) * step + 0.5, 0.05, 0.05), 0.02, pink, segments=3)
+    die = S.die((2.6, -0.3, 2.45), size=0.6)
+    die.rotation_euler = tuple(math.radians(a) for a in (22, -16, 36))
+    S.sphere((-2.2, -0.4, 2.35), 0.15, S.chrome())
+    S.sphere((2.35, -0.9, 0.3), 0.12, S.glass())
+
+
+PINK = dict(center=(1.0, 0.12, 0.72), rim=(1.0, 0.55, 0.95))
+
+
+def _seesaw(values, angle):
+    """Качели: хромовая призма-опора, доска и стеклянные шары. Доска и шары повёрнуты вокруг вершины опоры на angle градусов."""
+    S.prism((0, 0, 0.27), 0.36, 0.5, S.chrome())
+    pivot = S._empty('Pivot', (0, 0, 0.6))
+    beam = S.rounded_box((0, 0, 0.06), (5.6, 0.6, 0.12), 0.05, S.chrome())
+    beam.parent = pivot
+    for x in values:
+        ball = S.sphere((x, 0, 0.12 + 0.22), 0.22, S.glass())
+        ball.parent = pivot
+    pivot.rotation_euler = (0, math.radians(angle), 0)
+    return pivot
+
+
+# Пять значений со средним 0: доска уравновешена на опоре в центре.
+SEESAW = [-2.4, -1.1, -0.5, 1.5, 2.5]
+
+
+def lecture_balance():
+    """Заставка лекции 1.2: качели с шарами покачиваются вокруг равновесия; цикл бесшовный."""
+    S.lights((0, 0, 0.6))
+    S.camera((0.5, -9.8, 2.6), (0, 0, 1.0))
+    pivot = _seesaw(SEESAW, 0)
+    floating = [(S.sphere(loc, r, m), Vector(loc), ph) for loc, r, m, ph in [
+        ((-2.2, 0.6, 1.9), 0.14, S.chrome(), 0.0),
+        ((2.1, -0.4, 1.7), 0.18, S.glass(), 0.4),
+        ((0.6, 1.0, 2.2), 0.1, S.chrome(), 0.7),
+    ]]
+
+    def pose(t):
+        tau = 2 * math.pi
+        pivot.rotation_euler = (0, math.radians(7 * math.sin(tau * t)), 0)
+        for ball, home, phase in floating:
+            ball.location = home + Vector((0, 0, 0.12 * math.sin(tau * (2 * t + phase))))
+
+    return pose
+
+
+def lecture_balance_end():
+    """Итог 1.2: уравновешенные качели сверху-сбоку, рядом малиновая отметка медианы."""
+    S.lights((0, 0, 0.6))
+    S.camera((3.2, -7.0, 3.6), (0.2, 0, 0.6))
+    _seesaw(SEESAW, 0)
+    S.prism((-0.6, -0.75, 0.16), 0.2, 0.2, S.glass(**PINK))
+    S.sphere((2.6, 0.9, 1.9), 0.16, S.chrome())
+
+
+SPREAD = [-5, -2, 0, 1, 6]
+
+
+def lecture_spread():
+    """Заставка лекции 1.3: шары разбегаются от центра и сходятся; квадраты отклонений дышат вместе с ними."""
+    S.lights((0, 0, 0.8))
+    S.camera((0.5, -8.2, 2.2), (0.3, 0, 0.75))
+    unit = 0.3
+    bar = 0.035
+    S.rounded_box((0, 0, -0.16), (16 * unit, 0.06, 0.04), 0.015, S.chrome(), segments=3)
+    S.sphere((0, 0, 0), 0.17, S.glass())
+    items = []
+    for d in SPREAD:
+        if not d:
+            continue
+        ball = S.sphere((d * unit, 0, 0), 0.13, S.chrome())
+        # Контур квадрата из четырёх стеклянных планок единичной длины: тянем только вдоль длины, толщина не меняется.
+        top = S.rounded_box((0, 0, 0), (1, bar, bar), bar * 0.45, S.glass(), segments=3)
+        bottom = S.rounded_box((0, 0, 0), (1, bar, bar), bar * 0.45, S.glass(), segments=3)
+        inner = S.rounded_box((0, 0, 0), (bar, bar, 1), bar * 0.45, S.glass(), segments=3)
+        outer = S.rounded_box((0, 0, 0), (bar, bar, 1), bar * 0.45, S.glass(), segments=3)
+        items.append((d, ball, top, bottom, inner, outer))
+
+    def pose(t):
+        k = 1 + 0.32 * math.sin(2 * math.pi * t)
+        for d, ball, top, bottom, inner, outer in items:
+            x = d * unit * k
+            side = abs(x)
+            ball.location = (x, 0, 0)
+            for horizontal, z in ((top, side), (bottom, 0.0)):
+                horizontal.scale = (side + bar, 1, 1)
+                horizontal.location = (x / 2, 0, z)
+            for vertical, vx in ((inner, 0.0), (outer, x)):
+                vertical.scale = (1, 1, side + bar)
+                vertical.location = (vx, 0, side / 2)
+
+    return pose
+
+
+def lecture_spread_end():
+    """Итог 1.3: хромовый колокол и стеклянные кольца на расстоянии σ и 2σ, малиновое — 3σ."""
+    S.lights((0, 0, 0.5))
+    S.camera((0.4, -6.2, 3.4), (0, 0, 0.35))
+    var, height = 0.3, 0.95
+    S.bell(var=var, height=height)
+    sigma = math.sqrt(var)
+    for k, material in [(1, S.glass()), (2, S.glass()), (3, S.glass(**PINK))]:
+        r = k * sigma
+        z = height * math.exp(-r * r / (2 * var)) + 0.08 if r < 2.55 * sigma else 0.04
+        S.torus((0, 0, z), r, 0.035, material)
+
+
+OUTLIER_CLUSTER = [-2.8, -2.4, -2.05, -1.7, -1.35]
+
+
+def lecture_outlier():
+    """Заставка лекции 1.4: малиновый шар уезжает вправо — хромовая отметка среднего бежит за ним, стеклянная отметка медианы стоит."""
+    S.lights((0, 0, 0.3), scale=1.05)
+    S.camera((0.2, -9.8, 2.3), (0.2, 0, 0.25))
+    S.rounded_box((0.2, 0, 0.0), (6.9, 0.08, 0.05), 0.02, S.chrome(), segments=3)
+    for x in OUTLIER_CLUSTER:
+        S.sphere((x, 0, 0.2), 0.16, S.chrome())
+    outlier = S.sphere((-0.6, 0, 0.26), 0.24, S.glass(**PINK))
+    median = (OUTLIER_CLUSTER[2] + OUTLIER_CLUSTER[3]) / 2  # выброс всегда правее кластера
+    S.prism((median, 0, -0.32), 0.16, 0.2, S.glass())
+    mean_mark = S.prism((0, 0, -0.32), 0.16, 0.2, S.chrome())
+
+    def pose(t):
+        x = -0.6 + 3.8 * (1 - math.cos(2 * math.pi * t)) / 2
+        outlier.location = (x, 0, 0.26)
+        mean_mark.location = ((sum(OUTLIER_CLUSTER) + x) / (len(OUTLIER_CLUSTER) + 1), 0, -0.32)
+
+    return pose
+
+
+def lecture_outlier_end():
+    """Итог 1.4: диаграмма размаха из стекла и хрома, малиновый выброс за усом."""
+    S.lights((0, 0, 0.5))
+    S.camera((1.4, -8.0, 2.8), (0.3, 0, 0.5))
+    z = 0.5
+    S.rounded_box((-0.2, 0, z), (1.6, 0.7, 0.7), 0.08, S.glass())
+    S.rounded_box((-0.35, 0, z), (0.05, 0.74, 0.74), 0.02, S.chrome(), segments=3)
+    for a, b in [((-2.6, 0, z), (-1.0, 0, z)), ((0.6, 0, z), (1.6, 0, z))]:
+        _rod(a, b, 0.03, S.chrome())
+    for x in (-2.6, 1.6):
+        S.rounded_box((x, 0, z), (0.05, 0.3, 0.4), 0.02, S.chrome(), segments=3)
+    for x in (-2.3, -1.8, -0.7, 0.2, 1.1):
+        S.sphere((x, -0.5, 0.12), 0.12, S.chrome())
+    S.sphere((2.9, -0.3, 0.2), 0.22, S.glass(**PINK))
+
+
 ASSETS = {
+    'lecture-chaos': (lecture_chaos, (1600, 1200)),
+    'lecture-order': (lecture_order, (1600, 1200)),
+    'lecture-balance': (lecture_balance, (1600, 1200)),
+    'lecture-balance-end': (lecture_balance_end, (1600, 1200)),
+    'lecture-spread': (lecture_spread, (1600, 1200)),
+    'lecture-spread-end': (lecture_spread_end, (1600, 1200)),
+    'lecture-outlier': (lecture_outlier, (1600, 1200)),
+    'lecture-outlier-end': (lecture_outlier_end, (1600, 1200)),
     'hero': (hero, (1600, 1200)),
     'course-descriptive': (course_descriptive, (1200, 1200)),
     'course-distributions': (course_distributions, (1200, 1200)),
