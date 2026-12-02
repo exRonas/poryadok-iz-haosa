@@ -177,7 +177,7 @@ function BiasView41() {
 const SCENES_41: SceneDef[] = [
   {
     id: 'cover',
-    title: 'Выборка',
+    title: 'Оценка доли',
     layout: 'cover',
     beats: [
       <CoverTitle compact main="Оценка" accent="доли" lead="Проверить всех нельзя. По случайной выборке судим о целом — и знаем, насколько ошибаемся." />,

@@ -294,9 +294,10 @@ function FramesView({ step }: SceneViewProps) {
         const signal = Math.abs(r - 38) < 6 || r < 8 ? 0.9 : 0.1;
         const v = Math.max(0, Math.min(1, signal + sigma * gauss(rand)));
         const i = (y * W + x) * 4;
-        img.data[i] = 74 + v * 150;
-        img.data[i + 1] = 92 + v * 120;
-        img.data[i + 2] = 255 * (0.3 + 0.7 * v);
+        // От тёмно-синего фона сайта (#0d0d18) к светлому акценту (#c9ceff).
+        img.data[i] = 13 + v * 188;
+        img.data[i + 1] = 13 + v * 193;
+        img.data[i + 2] = 24 + v * 231;
         img.data[i + 3] = 255;
       }
     }

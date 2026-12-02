@@ -26,7 +26,9 @@ import { PRECISION_SIZES, SUMMARY_QUESTIONS_4, areaQuestion, countInside, indica
 import type { CourseDef, LessonDef } from './types';
 import { lecture11, lecture12, lecture13, lecture14, reading11, reading12, reading13, reading14 } from './lectures/course1';
 import { Lecture11Stage } from './stage/lecture11';
-import { GenericLectureStage } from './stage/generic';
+import { Lecture21Stage, Lecture22Stage, Lecture23Stage, Lecture24Stage } from './stage/course2';
+import { Lecture31Stage, Lecture32Stage, Lecture33Stage, Lecture34Stage } from './stage/course3';
+import { Lecture41Stage, Lecture42Stage, Lecture43Stage, Lecture44Stage } from './stage/course4';
 import { PRACTICE_21, PRACTICE_22, PRACTICE_23, PRACTICE_24, PRACTICE_31, PRACTICE_32, PRACTICE_33, PRACTICE_34, PRACTICE_41, PRACTICE_42, PRACTICE_43, PRACTICE_44 } from './practice234';
 import { Lecture12Stage } from './stage/lecture12';
 import { Lecture13Stage } from './stage/lecture13';
@@ -294,7 +296,7 @@ const paths = defineLesson({
   Widget: PathsWidget,
   question: (state) => pathsQuestion(state.m, state.k),
   lecture: lecture21,
-  stage: GenericLectureStage,
+  stage: Lecture21Stage,
   practice: PRACTICE_21,
   reading: reading21,
 });
@@ -331,7 +333,7 @@ const moments = defineLesson({
   Widget: MomentsWidget,
   question: (state) => momentsQuestion(state.m, pct(state.p)),
   lecture: lecture22,
-  stage: GenericLectureStage,
+  stage: Lecture22Stage,
   practice: PRACTICE_22,
   reading: reading22,
 });
@@ -369,7 +371,7 @@ const walk = defineLesson({
   Widget: WalkWidget,
   question: (state) => walkQuestion(state.k, pct(state.p)),
   lecture: lecture23,
-  stage: GenericLectureStage,
+  stage: Lecture23Stage,
   practice: PRACTICE_23,
   reading: reading23,
 });
@@ -408,7 +410,7 @@ const normal = defineLesson({
   Widget: NormalWidget,
   question: (state) => normalQuestion(state.m, pct(state.p)),
   lecture: lecture24,
-  stage: GenericLectureStage,
+  stage: Lecture24Stage,
   practice: PRACTICE_24,
   reading: reading24,
 });
@@ -450,7 +452,7 @@ const lln = defineLesson({
   Widget: LlnWidget,
   question: (state) => llnQuestion(state.p / 100),
   lecture: lecture31,
-  stage: GenericLectureStage,
+  stage: Lecture31Stage,
   practice: PRACTICE_31,
   reading: reading31,
 });
@@ -487,7 +489,7 @@ const averaging = defineLesson({
   Widget: AveragingWidget,
   question: (state) => noiseQuestion(state.amplitude),
   lecture: lecture32,
-  stage: GenericLectureStage,
+  stage: Lecture32Stage,
   practice: PRACTICE_32,
   reading: reading32,
 });
@@ -524,7 +526,7 @@ const clt = defineLesson({
   Widget: CltWidget,
   question: (state) => cltQuestion(state.dice),
   lecture: lecture33,
-  stage: GenericLectureStage,
+  stage: Lecture33Stage,
   practice: PRACTICE_33,
   reading: reading33,
 });
@@ -564,7 +566,7 @@ const chaos = defineLesson({
   Widget: ChaosWidget,
   question: (state) => chaosQuestion(state.steps),
   lecture: lecture34,
-  stage: GenericLectureStage,
+  stage: Lecture34Stage,
   practice: PRACTICE_34,
   reading: reading34,
 });
@@ -596,7 +598,7 @@ const share = defineLesson({
     </>
   ),
   lecture: lecture41,
-  stage: GenericLectureStage,
+  stage: Lecture41Stage,
   practice: PRACTICE_41,
   reading: reading41,
   art: lessonShare,
@@ -645,7 +647,7 @@ const area = defineLesson({
   Widget: AreaWidget,
   question: (state) => areaQuestion(state.thrown, countInside(squarePoints(state.seed, state.thrown), state.thrown)),
   lecture: lecture42,
-  stage: GenericLectureStage,
+  stage: Lecture42Stage,
   practice: PRACTICE_42,
   reading: reading42,
 });
@@ -682,7 +684,7 @@ const precision = defineLesson({
   Widget: PrecisionWidget,
   question: (state) => precisionQuestion(PRECISION_SIZES[state.size]),
   lecture: lecture43,
-  stage: GenericLectureStage,
+  stage: Lecture43Stage,
   practice: PRACTICE_43,
   reading: reading43,
 });
@@ -721,7 +723,7 @@ const indicator = defineLesson({
   Widget: IndicatorWidget,
   question: (state) => indicatorQuestion(state.s),
   lecture: lecture44,
-  stage: GenericLectureStage,
+  stage: Lecture44Stage,
   practice: PRACTICE_44,
   reading: reading44,
 });

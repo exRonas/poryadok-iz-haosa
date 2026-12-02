@@ -53,8 +53,23 @@ function PathView({ step }: SceneViewProps) {
   const motion = useStageMotion();
   const [word, setWord] = useState<number[]>([1, 0, 1, 1]);
   const [run, setRun] = useState(0);
-  const progress = useTween(run % 2 === 0 ? M_PATH : M_PATH + 0.0001, motion, 1200);
-  const shown = Math.min(M_PATH, motion ? progress : M_PATH);
+  // Путь прорисовывается заново при каждом «Новом пути»: шарик спускается уровень за уровнем (~1,2 с).
+  const [shown, setShown] = useState(motion ? 0 : M_PATH);
+  useEffect(() => {
+    if (!motion) {
+      setShown(M_PATH);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const tick = () => {
+      const v = Math.min(M_PATH, ((performance.now() - start) / 1200) * M_PATH);
+      setShown(v);
+      if (v < M_PATH) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, motion]);
   const W = 520;
   const sx = 80;
   const sy = 62;
