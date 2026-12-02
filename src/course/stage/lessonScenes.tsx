@@ -171,14 +171,10 @@ function ScoreView() {
 /* ---------- Дальше ---------- */
 
 function NextView() {
-  const { lesson, nextHref, nextLabel } = useLesson();
+  const { lesson } = useLesson();
   const nav = useStageNav();
   return (
     <div className="c-s-next">
-      <a className="c-s-next-main" href={nextHref}>
-        <span className="c-s-next-kicker">Следующий шаг</span>
-        <span className="c-s-next-title">{nextLabel} →</span>
-      </a>
       <a className="c-s-next-link" href={lesson.experiment.hash}>
         <span className="c-s-next-kicker">Большой эксперимент</span>
         <span>«{lesson.experiment.label}» — больше параметров, анимация и таблицы</span>
@@ -254,6 +250,7 @@ function buildTail(lesson: LessonDef): SceneDef[] {
         chapter: CHECK,
         title: `Вопрос ${i + 1}`,
         layout: 'wide',
+        bare: true,
         beats: [
           <>
             Тренировка · вопрос {i + 1} из {practice.length}

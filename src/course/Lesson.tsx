@@ -1,20 +1,11 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import type { StorageLike } from '../lib/study';
-import { Art } from './Art';
-import { Accent } from './Catalog';
-import { Practice, usePractice } from './Practice';
+import { usePractice } from './Practice';
+import { GenericLectureStage } from './stage/generic';
 import { LessonStageContext, type LessonStageValue, lessonTail } from './stage/lessonScenes';
-import { Quiz } from './Quiz';
 import { type LessonRecord, readRecord, writeRecord } from './progress';
 import { answerResetNeeded, lessonHash, summaryHash } from './routing';
 import type { CourseDef, LectureSection, LessonDef } from './types';
-
-const STEPS = [
-  { id: 'lesson-idea', label: 'Лекция' },
-  { id: 'lesson-lab', label: 'Опыт' },
-  { id: 'lesson-check', label: 'Вопрос' },
-  { id: 'lesson-next', label: 'Дальше' },
-];
 
 /** Лекция: разделы по порядку, у каждого — текст, мини-опыт, пример и типичная ошибка. */
 function Lecture({ sections }: { sections: LectureSection[] }) {
@@ -179,12 +170,10 @@ export function Lesson({
 
   const practice = usePractice(lesson.practice ?? [], storage, `${key}/practice`);
   const tail = useMemo(() => lessonTail(lesson), [lesson]);
-  const staged = Boolean(lesson.stage);
 
   // Плеер урока занимает окно под верхней полосой сайта; страница при этом не прокручивается.
   const [top, setTop] = useState(72);
   useLayoutEffect(() => {
-    if (!staged) return;
     const measure = () => setTop(Math.round(document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 72));
     window.scrollTo({ top: 0 });
     measure();
@@ -200,152 +189,52 @@ export function Lesson({
       window.removeEventListener('resize', measure);
       window.clearTimeout(timer);
     };
-  }, [staged]);
+  }, []);
 
-  const Widget = lesson.Widget;
-
-  if (lesson.stage) {
-    const Staged = lesson.stage;
-    const nextHref = next ? lessonHash(course, next) : summaryHash(course);
-    const nextLabel = next ? `Урок ${next.number}: ${next.title}` : 'Итог курса';
-    const stageValue: LessonStageValue = {
-      course,
-      lesson,
-      record,
-      question,
-      changeState,
-      answerMain: (option) => update({ option, checked: true, done: record.done || option === question?.correct }),
-      practice: lesson.practice ? practice : null,
-      nextHref,
-      nextLabel,
-    };
-    const panels = [
-      {
-        id: 'course',
-        label: `Курс ${course.number} · урок ${lesson.number}`,
-        content: (
-          <div className="c-panel-course">
-            <a className="c-panel-back" href="#study">
-              ← Все курсы
-            </a>
-            <Syllabus course={course} current={lesson.id} storage={storage} />
-          </div>
-        ),
-      },
-      {
-        id: 'text',
-        label: 'Конспект',
-        content: (
-          <div className="c-panel-text">
-            {lesson.lecture ? <Lecture sections={lesson.lecture} /> : <div className="c-prose">{lesson.idea}</div>}
-            <FormulaBox lesson={lesson} />
-            <ReadingList lesson={lesson} />
-          </div>
-        ),
-      },
-    ];
-    return (
-      <section className="c-player" style={{ top }} aria-label={`Урок ${lesson.number} «${lesson.title}»`}>
-        <LessonStageContext.Provider value={stageValue}>
-          <Staged tail={tail} panels={panels} finish={{ label: `${nextLabel} →`, onClick: () => (window.location.hash = nextHref) }} />
-        </LessonStageContext.Provider>
-      </section>
-    );
-  }
-
+  const Staged = lesson.stage ?? GenericLectureStage;
+  const nextHref = next ? lessonHash(course, next) : summaryHash(course);
+  const nextLabel = next ? `Урок ${next.number}: ${next.title}` : 'Итог курса';
+  const stageValue: LessonStageValue = {
+    course,
+    lesson,
+    record,
+    question,
+    changeState,
+    answerMain: (option) => update({ option, checked: true, done: record.done || option === question?.correct }),
+    practice: lesson.practice ? practice : null,
+    nextHref,
+    nextLabel,
+  };
+  const panels = [
+    {
+      id: 'course',
+      label: `Курс ${course.number} · урок ${lesson.number}`,
+      content: (
+        <div className="c-panel-course">
+          <a className="c-panel-back" href="#study">
+            ← Все курсы
+          </a>
+          <Syllabus course={course} current={lesson.id} storage={storage} />
+        </div>
+      ),
+    },
+    {
+      id: 'text',
+      label: 'Конспект',
+      content: (
+        <div className="c-panel-text">
+          {lesson.lecture ? <Lecture sections={lesson.lecture} /> : <div className="c-prose">{lesson.idea}</div>}
+          <FormulaBox lesson={lesson} />
+          <ReadingList lesson={lesson} />
+        </div>
+      ),
+    },
+  ];
   return (
-    <div className="c-page c-lesson">
-      <p className="c-crumbs">
-        <a href="#study">← Все курсы</a>
-        <span aria-hidden="true">/</span>
-        <span>
-          Курс {course.number} · {course.title}
-        </span>
-      </p>
-
-      <header className="c-lesson-hero c-grid-bg">
-        <div className="c-lesson-hero-copy">
-          <p className="c-eyebrow">
-            Урок {lesson.number} · {index + 1} из {course.lessons.length}
-            {record.done ? ' · пройден' : ''}
-          </p>
-          <h1 className="c-title c-title--xl">
-            <Accent text={lesson.title} accent={lesson.accent} />
-          </h1>
-          <p className="c-lead">{lesson.lead}</p>
-          <ol className="c-lesson-steps">
-            {STEPS.map((step, stepIndex) => (
-              <li key={step.id}>
-                <button type="button" onClick={() => scrollTo(stepIndex === 0 && lesson.stage ? 'lesson-stage' : step.id)}>
-                  <span className="c-lesson-step-num">Шаг {stepIndex + 1}</span>
-                  <span>{step.label}</span>
-                  {stepIndex === 2 && record.done ? <span className="c-ok-mark"> ✓</span> : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <Art size="lesson" src={lesson.art} alt="" />
-      </header>
-
-      <div className="c-lesson-layout">
-        <Syllabus course={course} current={lesson.id} storage={storage} />
-
-        <div className="c-lesson-main">
-          <section id="lesson-idea" className="c-block" aria-labelledby="lesson-idea-title">
-            <p className="c-num">Шаг 1</p>
-            <h2 className="c-title c-title--md" id="lesson-idea-title">
-              Лекция
-            </h2>
-            {lesson.lecture ? <Lecture sections={lesson.lecture} /> : <div className="c-prose">{lesson.idea}</div>}
-            <FormulaBox lesson={lesson} />
-            <ReadingList lesson={lesson} />
-          </section>
-
-          <section id="lesson-lab" className="c-block" aria-labelledby="lesson-lab-title">
-            <p className="c-num">Шаг 2</p>
-            <h2 className="c-title c-title--md" id="lesson-lab-title">
-              Опыт
-            </h2>
-            <p className="c-hint">{lesson.hint}</p>
-            <Widget state={record.state} onChange={changeState} />
-          </section>
-
-          <section id="lesson-check" className="c-block" aria-labelledby="lesson-check-title">
-            <p className="c-num">Шаг 3</p>
-            <h2 className="c-title c-title--md" id="lesson-check-title">
-              Проверь себя
-            </h2>
-            <Quiz
-              question={question}
-              option={record.option}
-              checked={record.checked}
-              onPick={(option) => update({ option, checked: false })}
-              onCheck={() => update({ checked: true, done: record.done || record.option === question?.correct })}
-              emptyHint="Сначала проведите опыт: вопрос строится по вашим данным."
-            />
-            {lesson.practice ? <Practice questions={lesson.practice} storage={storage} storageKey={`${key}/practice`} /> : null}
-          </section>
-
-          <section id="lesson-next" className="c-block c-block--next" aria-labelledby="lesson-next-title">
-            <p className="c-num">Шаг 4</p>
-            <h2 className="c-title c-title--md" id="lesson-next-title">
-              Дальше
-            </h2>
-            <p className="c-prose-muted">
-              Тот же эффект в большом эксперименте: больше параметров, анимация и таблицы. После него — следующий урок.
-            </p>
-            <div className="c-actions">
-              <a className="c-btn c-btn--ghost" href={lesson.experiment.hash}>
-                Эксперимент «{lesson.experiment.label}»
-              </a>
-              <a className="c-btn" href={next ? lessonHash(course, next) : summaryHash(course)}>
-                {next ? `Урок ${next.number}: ${next.title} →` : 'Итог курса →'}
-              </a>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
+    <section className="c-player" style={{ top }} aria-label={`Урок ${lesson.number} «${lesson.title}»`}>
+      <LessonStageContext.Provider value={stageValue}>
+        <Staged tail={tail} panels={panels} finish={{ label: `${nextLabel} →`, onClick: () => (window.location.hash = nextHref) }} />
+      </LessonStageContext.Provider>
+    </section>
   );
 }

@@ -68,6 +68,16 @@ html.c-player-open body {
   display: block;
 }
 
+.c-stage-scene--bare {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr);
+}
+.c-stage-notes-keys {
+  margin-top: 8px !important;
+  color: #b9a3b3;
+  font-size: 14px;
+}
+
 /* Вписывание по высоте (FitBox) */
 .c-fit {
   position: relative;
@@ -104,10 +114,36 @@ html.c-player-open body {
   height: min(60vh, 560px);
 }
 
-/* Опыт: виджет не шире 1080 px и по центру, остальное ужимает FitBox. */
+/* Опыт: альбомная раскладка — график слева, управление и числа справа; не шире 1400 px, остальное ужимает FitBox. */
 .c-s-lab {
-  max-width: 1080px;
+  max-width: 1400px;
   margin: 0 auto;
+}
+@media (min-width: 861px) {
+  .c-s-lab .c-widget {
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: 0 24px;
+  }
+  /* Строки без зазора: график тянется через все строки, а отступы набегали бы под ним. */
+  .c-s-lab .c-widget > * {
+    grid-column: 2;
+    margin-bottom: 14px;
+  }
+  .c-s-lab .c-widget > :is(.c-chart, .c-noise-pair, figure, svg, canvas) {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    margin-bottom: 0;
+  }
+  .c-s-lab .c-readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .c-s-lab .c-readout dd {
+    font-size: 18px;
+  }
+  .c-s-lab .c-toolbar {
+    justify-content: flex-start;
+  }
 }
 
 /* Слайды вопросов */

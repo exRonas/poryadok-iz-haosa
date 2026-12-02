@@ -1,13 +1,12 @@
 /**
- * Тренировка: вопросы по одному, точки прогресса, итог и повтор.
+ * Тренировка: хранение ответов, перемешивание вариантов и точки прогресса.
  * Варианты перемешиваются (детерминированно по номеру вопроса и попытке); ответы хранятся в localStorage.
- * Хук usePractice используют и блок тренировки, и слайды вопросов в уроке-сценах.
+ * Используется слайдами вопросов в уроке-сценах.
  */
 import { useMemo, useState } from 'react';
 import type { StorageLike } from '../lib/study';
 import type { QuizQuestion } from './math';
 import { PREFIX } from './progress';
-import { Quiz } from './Quiz';
 import { shuffleQuestion } from './shuffle';
 
 export interface PracticeRecord {
@@ -125,52 +124,5 @@ export function PracticeDots({ first, current, onPick }: { first: (boolean | nul
         );
       })}
     </ol>
-  );
-}
-
-export function Practice({ questions, storage, storageKey }: { questions: readonly QuizQuestion[]; storage: StorageLike | null; storageKey: string }) {
-  const n = questions.length;
-  const { record, deck, score, set, pick, check, reset } = usePractice(questions, storage, storageKey);
-  const i = record.index;
-
-  return (
-    <section className="c-practice" aria-labelledby="practice-title">
-      <div className="c-practice-head">
-        <h3 className="c-practice-title" id="practice-title">
-          Тренировка
-        </h3>
-        <p className="c-practice-count">{record.finished ? `Готово: ${score} из ${n} с первой попытки` : `Вопрос ${i + 1} из ${n}`}</p>
-        <PracticeDots first={record.first} current={record.finished ? null : i} onPick={(k) => set({ index: k, finished: false })} />
-      </div>
-
-      {record.finished ? (
-        <div className="c-practice-result" role="status">
-          <p className="c-practice-score">
-            <b>{score}</b> из {n}
-          </p>
-          <p>{verdictText(score, n)}</p>
-          <button type="button" className="c-btn c-btn--small" onClick={reset}>
-            Пройти заново
-          </button>
-        </div>
-      ) : (
-        <>
-          <Quiz key={`${record.round}-${i}`} question={deck[i]} option={record.answers[i]} checked={record.checked[i]} onPick={(o) => pick(i, o)} onCheck={() => check(i)} emptyHint="" />
-          <div className="c-actions c-practice-nav">
-            <button type="button" className="c-btn c-btn--ghost c-btn--small" disabled={i === 0} onClick={() => set({ index: i - 1 })}>
-              ← Назад
-            </button>
-            <button
-              type="button"
-              className="c-btn c-btn--small"
-              disabled={!record.checked[i]}
-              onClick={() => (i < n - 1 ? set({ index: i + 1 }) : set({ finished: true }))}
-            >
-              {i < n - 1 ? 'Следующий вопрос →' : 'Итог тренировки'}
-            </button>
-          </div>
-        </>
-      )}
-    </section>
   );
 }

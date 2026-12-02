@@ -53,6 +53,8 @@ export interface SceneDef {
   notes?: ReactNode;
   /** 'cover' — заставка поверх картинки; 'wide' — текст сверху, интерактив на всю ширину. */
   layout?: 'split' | 'cover' | 'wide';
+  /** Без колонки текста: слайд сам всё показывает (вопросы тренировки). */
+  bare?: boolean;
   View: ComponentType<SceneViewProps>;
 }
 
@@ -313,8 +315,8 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
         <p className="c-stage-count" aria-live="polite">
           <span className="c-stage-count-num">
             {numberInChapter + 1}/{inChapter.length}
-          </span>{' '}
-          {scene.title}
+          </span>
+          <span className="visually-hidden"> {scene.title}</span>
         </p>
       </div>
       <div className="c-stage-progress" aria-hidden="true">
@@ -322,8 +324,8 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
       </div>
 
       <NavContext.Provider value={api}>
-        <div key={scene.id} className={`c-stage-scene c-stage-scene--${scene.layout ?? 'split'} c-stage-scene--in-${direction}`}>
-          <div className="c-stage-copy">
+        <div key={scene.id} className={`c-stage-scene c-stage-scene--${scene.layout ?? 'split'} c-stage-scene--in-${direction}` + (scene.bare ? ' c-stage-scene--bare' : '')}>
+          <div className="c-stage-copy" hidden={scene.bare}>
             <FitBox align="start">
               <p className="c-stage-kicker">
                 {chapter} · {scene.title}
@@ -349,10 +351,11 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
         </div>
       </NavContext.Provider>
 
-      {notes && scene.notes ? (
+      {notes ? (
         <aside className="c-stage-notes" aria-label="Заметки преподавателя">
           <p className="c-stage-notes-label">Преподавателю</p>
-          <div>{scene.notes}</div>
+          {scene.notes ? <div>{scene.notes}</div> : null}
+          <p className="c-stage-notes-keys">← → или пробел — листать · F — весь экран · N — заметки · Esc — закрыть панель</p>
         </aside>
       ) : null}
 
@@ -375,7 +378,6 @@ export function Stage({ scenes, label, finish, apiRef, onChapter, panels = [] }:
           </button>
         )}
       </div>
-      <p className="c-stage-keys">← → или пробел — листать · F — весь экран · N — заметки</p>
 
       {openPanel ? (
         <div className="c-stage-overlay" onClick={() => setPanel(null)}>
