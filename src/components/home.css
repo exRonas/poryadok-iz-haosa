@@ -383,3 +383,57 @@
     animation: none;
   }
 }
+
+/* ---------- Страницы экспериментов: связь с уроками и кнопки в стиле курсов ---------- */
+
+.crumbs--lessons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0 auto;
+}
+.x-lessons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--mist);
+  font-size: 13px;
+}
+.x-lesson {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #1c1c1f;
+  color: #ffffff;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.x-lesson b {
+  color: #8290ff;
+  font: 700 13px var(--mono);
+}
+.x-lesson:hover {
+  background: #26262b;
+}
+.x-lesson:active {
+  transform: translateY(1px);
+}
+.x-lesson:focus-visible {
+  outline: 3px solid #8290ff;
+  outline-offset: 2px;
+}
+.app:not(.course-mode) .experiment .btn:not(.btn--primary):not([aria-pressed='true']) {
+  border-color: transparent;
+  background: #26262b;
+  color: #ffffff;
+}
+.app:not(.course-mode) .experiment .btn:not(.btn--primary):not([aria-pressed='true']):hover:not(:disabled) {
+  background: #303036;
+}

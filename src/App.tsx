@@ -9,6 +9,7 @@ import { SierpinskiTriangle } from './experiments/SierpinskiTriangle';
 import { Silhouette } from './experiments/Silhouette';
 import { CourseApp } from './course/CourseApp';
 import { StudyLab } from './experiments/StudyLab';
+import { ExperimentLessons } from './course/ExperimentLessons';
 
 const EXPERIMENTS: readonly GalleryItem[] = [
   { id: 'galton', title: 'Доска Гальтона', hint: 'Запусти шарики и посмотри, в каких ячейках они соберутся.' },
@@ -97,11 +98,12 @@ export function App() {
       </header>
 
       {current ? (
-        <p className="crumbs">
+        <div className="crumbs crumbs--lessons">
           <button type="button" className="link-button" onClick={() => open('gallery')}>
             ← Все эксперименты
           </button>
-        </p>
+          <ExperimentLessons id={current.id} />
+        </div>
       ) : null}
 
       <main>
