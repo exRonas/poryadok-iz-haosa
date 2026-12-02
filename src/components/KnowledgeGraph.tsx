@@ -236,11 +236,12 @@ export function KnowledgeGraph({ onOpenExperiment }: { onOpenExperiment: (id: st
 
   const portrait = size.w < size.h * 0.95;
   const VW = portrait ? 980 : 1860;
-  const VH = portrait ? 1860 : 980;
+  // В портретной раскладке сверху — место под панель уровня.
+  const VH = portrait ? 2300 : 980;
   const pos = (n: GNode) => {
     const dx = Math.sin(t * 0.7 + n.phase) * 5;
     const dy = Math.cos(t * 0.55 + n.phase * 1.3) * 5;
-    return portrait ? { x: n.y + dy, y: n.x + dx } : { x: n.x + dx, y: n.y + dy };
+    return portrait ? { x: n.y + dy, y: n.x + 440 + dx } : { x: n.x + dx, y: n.y + dy };
   };
   // SVG вписан с полями (preserveAspectRatio="meet"): пересчёт координат графа в пиксели экрана.
   const scale = Math.min(size.w / VW, size.h / VH);
