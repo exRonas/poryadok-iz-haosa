@@ -48,3 +48,12 @@ for asset in lecture-balance lecture-spread lecture-outlier; do
 done
 
 du -ch "$ART"/* | tail -1
+
+# Заставки лекций курсов 2–4 (tools/render/covers.py): 72 кадра, 3 с, 720 × 540.
+for c in 21 22 23 24 31 32 33 34 41 42 43 44; do
+  rm -rf "$WORK/cover-$c" "$WORK/cover-$c-s"
+  render --asset cover-$c --frames 72 --frame-dir "$WORK/cover-$c" --samples 12 --res 720x540
+  python "$ROOT/tools/render/to_webp.py" "$WORK/cover-$c/f0000.png" "$ART/cover-$c.webp" --width 960 --no-trim
+  python "$ROOT/tools/render/to_webp.py" --frames "$WORK/cover-$c" "$WORK/cover-$c-s" --width 720
+  "$BLENDER" -b --factory-startup -P "$ROOT/tools/render/encode.py" -- "$WORK/cover-$c-s" "$ART/cover-$c.webm" 24 600 2>&1 | grep -E "ENCODED|Traceback" || true
+done
