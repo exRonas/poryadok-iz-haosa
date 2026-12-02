@@ -169,12 +169,14 @@ function summaryScenes(course: CourseDef): SceneDef[] {
   return [
     {
       id: 'cover',
+      chapter: 'Повторение',
       title: 'Итог',
       beats: [<CoverTitle compact main={`Курс ${course.number}`} accent={course.title} lead="Повторим главное, проверим себя на итоговых вопросах и выберем, куда дальше." />],
       View: ProgressView,
     },
     {
       id: 'sheet',
+      chapter: 'Повторение',
       title: 'Шпаргалка',
       layout: 'wide',
       beats: [<>Главные формулы курса — по одной на урок.</>],
