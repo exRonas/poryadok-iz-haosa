@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { StorageLike } from '../lib/study';
+import { lessonPractice } from './extraQuizzes';
 import { usePractice } from './Practice';
 import { GenericLectureStage } from './stage/generic';
 import { usePlayerTop } from './stage/usePlayerTop';
@@ -30,6 +31,7 @@ export function Lecture({ sections }: { sections: LectureSection[] }) {
             {section.title}
           </h3>
           <div className="c-prose">{section.body}</div>
+          {section.formula ? <div className="c-lec-formula">{section.formula}</div> : null}
           {section.demo ? (
             <div className="c-demo">
               <p className="c-lecture-label">Попробуйте</p>
@@ -169,7 +171,7 @@ export function Lesson({
     update(reset ? { state, option: null, checked: false } : { state });
   };
 
-  const practice = usePractice(lesson.practice ?? [], storage, `${key}/practice`);
+  const practice = usePractice(lessonPractice(lesson), storage, `${key}/practice`);
   const tail = useMemo(() => lessonTail(lesson), [lesson]);
 
   const top = usePlayerTop();

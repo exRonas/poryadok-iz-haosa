@@ -28,19 +28,21 @@ const fresh = (n: number, round = 0): PracticeRecord => ({
   finished: false,
 });
 
-function read(storage: StorageLike | null, key: string, n: number): PracticeRecord {
+export function readPractice(storage: StorageLike | null, key: string, n: number): PracticeRecord {
   if (!storage) return fresh(n);
   try {
     const raw = JSON.parse(storage.getItem(PREFIX + key) ?? 'null') as Partial<PracticeRecord> | null;
-    if (!raw || !Array.isArray(raw.answers) || raw.answers.length !== n) return fresh(n);
+    // Сохранённая тренировка короче — в конец добавились новые вопросы: старые ответы остаются, новые пустые.
+    if (!raw || !Array.isArray(raw.answers) || raw.answers.length > n) return fresh(n);
+    const grown = raw.answers.length < n;
     const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max ? v : null);
     return {
       round: int(raw.round, 1e6) ?? 0,
       index: int(raw.index, n) ?? 0,
-      answers: raw.answers.map((a) => int(a, 6)),
+      answers: Array.from({ length: n }, (_, i) => int(raw.answers?.[i], 6)),
       checked: Array.from({ length: n }, (_, i) => raw.checked?.[i] === true),
       first: Array.from({ length: n }, (_, i) => (typeof raw.first?.[i] === 'boolean' ? raw.first[i] : null)),
-      finished: raw.finished === true,
+      finished: raw.finished === true && !grown,
     };
   } catch {
     return fresh(n);
@@ -49,7 +51,7 @@ function read(storage: StorageLike | null, key: string, n: number): PracticeReco
 
 export function usePractice(questions: readonly QuizQuestion[], storage: StorageLike | null, storageKey: string) {
   const n = questions.length;
-  const [record, setRecord] = useState(() => read(storage, storageKey, n));
+  const [record, setRecord] = useState(() => readPractice(storage, storageKey, n));
   const save = (next: PracticeRecord) => {
     setRecord(next);
     try {

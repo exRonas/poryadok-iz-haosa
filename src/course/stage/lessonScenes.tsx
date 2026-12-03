@@ -3,6 +3,7 @@
  * и Дальше (формула, переходы, материалы). Состояние урока приходит через LessonStageContext.
  */
 import { createContext, type CSSProperties, useContext, useState } from 'react';
+import { lessonPractice } from '../extraQuizzes';
 import type { QuizQuestion } from '../math';
 import { PracticeDots, type usePractice, verdictText } from '../Practice';
 import type { LessonRecord } from '../progress';
@@ -275,7 +276,7 @@ export function lessonTail(lesson: LessonDef): SceneDef[] {
 }
 
 function buildTail(lesson: LessonDef): SceneDef[] {
-  const practice = lesson.practice ?? [];
+  const practice = lessonPractice(lesson);
   return [
     {
       id: 'lab',
